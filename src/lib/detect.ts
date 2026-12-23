@@ -1,0 +1,90 @@
+/** Recognise pasted text and suggest the tools that can work with it. Pure. */
+
+export interface Suggestion {
+  toolId: string
+  /** What opening the tool will do with this text. */
+  action: string
+}
+
+export interface Detection {
+  /** Human name of the format, e.g. "JSON". */
+  kind: string
+  suggestions: Suggestion[]
+}
+
+const s = (toolId: string, action: string): Suggestion => ({ toolId, action })
+
+const JWT = /^(Bearer\s+)?eyJ[\w-]+\.[\w-]+\.[\w-]*$/i
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const ULID = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/i
+const URL_RE = /^[a-z][a-z\d+.-]*:\/\/\S+$/i
+const COLOR = /^(#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([^)]*\))$/i
+const CRON_FIELD = /^([\d*?LW#,/-]|MON|TUE|WED|THU|FRI|SAT|SUN|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)+$/i
+const SQL = /^(select|insert\s+into|update|delete\s+from|with|create\s+(table|view|index)|alter\s+table)\s[\s\S]*\b(from|values|set|as|table|on|add|drop|view)\b/i
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}.*)?$/
+const MARKDOWN = /^(#{1,6} |[-*] \[[ x]\] |```)|\[[^\]]+\]\([^)]+\)/m
+
+/** Above this size, skip full parsing and go by shape. */
+const PARSE_LIMIT = 2_000_000
+
+function isCron(t: string): boolean {
+  if (/^@(hourly|daily|midnight|weekly|monthly|yearly|annually|reboot)$/i.test(t)) return true
+  const f = t.split(/\s+/)
+  return f.length >= 5 && f.length <= 7 && f.every((x) => CRON_FIELD.test(x)) && /[*?/]/.test(t)
+}
+
+/** Same separator count on each of the first lines, and at least two columns. */
+function delimiterOf(t: string): string | null {
+  const lines = t.split(/\r?\n/, 6).filter((l) => l.trim())
+  if (lines.length < 2) return null
+  for (const d of ['\t', ',', ';', '|']) {
+    const counts = lines.map((l) => l.replace(/"[^"]*"/g, '').split(d).length - 1)
+    if (counts[0] > 0 && counts.every((c) => c === counts[0])) return d
+  }
+  return null
+}
+
+export function detect(input: string): Detection | null {
+  const t = input.trim()
+  if (!t) return null
+
+  if (JWT.test(t)) return { kind: 'JSON Web Token', suggestions: [s('jwt', 'Decode the claims and verify the signature')] }
+  if (UUID.test(t) || ULID.test(t)) return { kind: UUID.test(t) ? 'UUID' : 'ULID', suggestions: [s('uuid', 'Read its version and timestamp')] }
+  if (URL_RE.test(t)) return { kind: 'URL', suggestions: [s('url-parser', 'Split it into parts and edit the query'), s('url-encode', 'Percent-encode it'), s('qr-code', 'Make a QR code')] }
+  if (COLOR.test(t)) return { kind: 'Colour', suggestions: [s('color', 'Convert it and build a palette'), s('contrast', 'Check its contrast')] }
+  if (isCron(t)) return { kind: 'Cron expression', suggestions: [s('cron', 'Explain it and list the next runs')] }
+  if (/^\d{10}(\d{3}|\d{6}|\d{9})?$/.test(t)) return { kind: 'Unix timestamp', suggestions: [s('timestamp', 'Convert it to a date'), s('number-base', 'Convert its number base')] }
+  if (ISO_DATE.test(t)) return { kind: 'Date', suggestions: [s('timestamp', 'Convert it to other formats')] }
+  if (/^(0x[\da-f]+|0b[01]+|0o[0-7]+|-?\d+)$/i.test(t)) return { kind: 'Number', suggestions: [s('number-base', 'Convert its number base')] }
+
+  if (/^[[{]/.test(t)) {
+    let valid = true
+    if (t.length <= PARSE_LIMIT) {
+      try {
+        JSON.parse(t)
+      } catch {
+        valid = false
+      }
+    }
+    if (!valid) return { kind: 'JSON with a syntax error', suggestions: [s('json-formatter', 'Find the error and repair it')] }
+    const list = [s('json-formatter', 'Format and explore it'), s('json-query', 'Pick values out with JSONPath'), s('json-to-types', 'Generate types from it'), s('json-yaml', 'Convert it to YAML')]
+    if (/^\[\s*\{/.test(t)) list.splice(1, 0, s('spreadsheet', 'Open it as a table'))
+    return { kind: 'JSON', suggestions: list }
+  }
+
+  if (/^<(!doctype html|html|head|body|div|p|span|a|ul|table)\b/i.test(t)) return { kind: 'HTML', suggestions: [s('html-entities', 'Escape it'), s('string-escape', 'Escape it as a string')] }
+  if (/^<[?!a-z]/i.test(t) && t.endsWith('>')) return { kind: 'XML', suggestions: [s('json-xml', 'Convert it to JSON'), s('html-entities', 'Escape it')] }
+  if (SQL.test(t)) return { kind: 'SQL', suggestions: [s('sql-formatter', 'Format it'), s('sql', 'Run it on your files')] }
+
+  if (delimiterOf(t)) return { kind: 'Delimited data', suggestions: [s('spreadsheet', 'Open it as a table'), s('charts', 'Chart it'), s('profile', 'Profile every column'), s('json-csv', 'Convert it to JSON')] }
+  if (MARKDOWN.test(t)) return { kind: 'Markdown', suggestions: [s('markdown', 'Preview it'), s('text-stats', 'Count words')] }
+  if (/^(---\s*\n)?[\w.-]+:(\s.*)?\n(\s*(-\s|[\w.-]+:).*\n?)+$/.test(t + '\n')) return { kind: 'YAML', suggestions: [s('json-yaml', 'Convert it to JSON')] }
+  if (/%[\da-f]{2}/i.test(t) && !/\s/.test(t)) return { kind: 'Percent-encoded text', suggestions: [s('url-encode', 'Decode it')] }
+  if (/^[\w+/-]{16,}={0,2}$/.test(t) && t.length % 4 === 0 && /[A-Z]/.test(t) && /[a-z]/.test(t) && /[\d+/=]/.test(t)) return { kind: 'Base64', suggestions: [s('base64', 'Decode it')] }
+
+  const lines = t.includes('\n')
+  return {
+    kind: 'Text',
+    suggestions: [s('text-stats', 'Count words and characters'), lines ? s('line-tools', 'Sort, dedupe or filter the lines') : s('case-converter', 'Change its case'), s('hash', 'Hash it'), s('text-diff', 'Compare it with another text')],
+  }
+}

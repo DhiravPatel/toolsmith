@@ -25,7 +25,7 @@ const toneSoft: Record<Tone, string> = {
 }
 
 export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: Tone; className?: string }) {
-  return <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ring-1 ring-inset', toneSoft[tone], className)}>{children}</span>
+  return <span className={cn('inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ring-1 ring-inset', toneSoft[tone], className)}>{children}</span>
 }
 
 export function Notice({ tone = 'info', title, children, className, icon }: { tone?: Exclude<Tone, 'neutral' | 'accent'>; title?: ReactNode; children?: ReactNode; className?: string; icon?: ReactNode }) {
@@ -48,7 +48,7 @@ export function Spinner({ className }: { className?: string }) {
 export function EmptyState({ icon, title, children, actions, className }: { icon?: ReactNode; title: ReactNode; children?: ReactNode; actions?: ReactNode; className?: string }) {
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
-      {icon && <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-surface-2 text-fg-muted ring-1 ring-line [&_svg]:size-6">{icon}</div>}
+      {icon && <div className="mb-3 text-fg-subtle [&_svg]:size-5 [&_svg]:stroke-[1.5]">{icon}</div>}
       <p className="text-[15px] font-semibold text-fg">{title}</p>
       {children && <div className="mt-1 max-w-sm text-sm text-fg-muted">{children}</div>}
       {actions && <div className="mt-5 flex flex-wrap justify-center gap-2">{actions}</div>}
@@ -60,7 +60,7 @@ export function EmptyState({ icon, title, children, actions, className }: { icon
 export function Stat({ label, value, className }: { label: ReactNode; value: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0 rounded-xl border border-line bg-surface px-3.5 py-2.5', className)}>
-      <div className="truncate text-[11px] font-medium tracking-wide text-fg-subtle uppercase">{label}</div>
+      <div className="truncate text-xs font-medium text-fg-muted">{label}</div>
       <div className="mt-0.5 truncate font-mono text-[15px] font-semibold text-fg tabular-nums">{value}</div>
     </div>
   )

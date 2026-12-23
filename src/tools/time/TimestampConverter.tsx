@@ -117,7 +117,7 @@ function NowTicker({ tz, onUse }: { tz: string; onUse: (v: string) => void }) {
       {items.map((it) => (
         <div key={it.label} className="flex min-w-0 flex-1 basis-48 items-center gap-1 rounded-lg bg-surface-2 py-1 pr-1 pl-3 ring-1 ring-line ring-inset">
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-medium tracking-wide text-fg-subtle uppercase">{it.label}</div>
+            <div className="text-xs font-medium text-fg-muted">{it.label}</div>
             <div className="truncate font-mono text-[13px] text-fg tabular-nums" aria-live="off">{it.value}</div>
           </div>
           <CopyButton text={() => it.value} size="xs" label={`Copy ${it.label}`} />
@@ -357,7 +357,7 @@ function DiffView({ tz }: { tz: string }) {
         {diff ? (
           <>
             <div className="rounded-xl bg-surface-2 px-3.5 py-3 ring-1 ring-line ring-inset">
-              <div className="text-[11px] font-medium tracking-wide text-fg-subtle uppercase">{diff.sign < 0 ? 'Before (negative)' : 'Difference'}</div>
+              <div className="text-xs font-medium text-fg-muted">{diff.sign < 0 ? 'Before (negative)' : 'Difference'}</div>
               <div className="mt-0.5 text-[15px] font-semibold text-fg">{describeDiff(diff)}</div>
             </div>
             <ValueList

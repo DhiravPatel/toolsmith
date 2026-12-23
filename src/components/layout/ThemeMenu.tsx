@@ -12,6 +12,7 @@ export function useApplyTheme() {
       const dark = resolvedTheme(theme) === 'dark'
       document.documentElement.classList.toggle('dark', dark)
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#111419' : '#ffffff')
     }
     apply()
     if (theme !== 'system') return

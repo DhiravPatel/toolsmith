@@ -149,7 +149,7 @@ function Details({ value }: { value: bigint }) {
       <div className="mx-3.5 overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="border-b border-line text-left text-[11px] tracking-wide text-fg-subtle uppercase">
+            <tr className="border-b border-line text-left text-xs text-fg-muted">
               <th className="px-3 py-1.5 font-medium">Width</th>
               <th className="px-3 py-1.5 font-medium">Hex</th>
               <th className="px-3 py-1.5 font-medium">Signed</th>

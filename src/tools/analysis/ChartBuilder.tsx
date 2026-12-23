@@ -384,7 +384,7 @@ function renderChart({ type, built, keys, colorOf, theme, opts, xName, size }: R
     <Tooltip
       formatter={(v) => fullNum(v)}
       cursor={{ fill: theme.grid, fillOpacity: 0.5, stroke: theme.axis }}
-      contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 10, boxShadow: 'var(--shadow-lift)', fontSize: 12, color: 'var(--fg)' }}
+      contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 4, boxShadow: 'var(--shadow-lift)', fontSize: 12, color: 'var(--fg)' }}
       labelStyle={{ color: 'var(--fg)', fontWeight: 600, marginBottom: 4 }}
       itemStyle={{ color: 'var(--fg-muted)', padding: 0 }}
     />

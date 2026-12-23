@@ -18,7 +18,7 @@ Counting words sounds simple, but text is messy: emoji like 👩🏽‍💻 are 
 This counter shows all of them at once — plus reading time, speaking time and the words you use most.`
 
 function SectionTitle({ children }: { children: string }) {
-  return <h3 className="mb-2 text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">{children}</h3>
+  return <h3 className="mb-2 text-xs font-semibold text-fg-muted">{children}</h3>
 }
 
 function LimitRow({ label, limit, used, unit }: { label: string; limit: number; used: number; unit: string }) {
@@ -86,7 +86,7 @@ export default function TextStats() {
 
             <section aria-labelledby="ts-top">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <h3 id="ts-top" className="text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">
+                <h3 id="ts-top" className="text-xs font-semibold text-fg-muted">
                   Top words
                 </h3>
                 <Switch label="Hide stop words" checked={excludeStop} onCheckedChange={setExcludeStop} className="gap-2 [&_label]:text-xs" />

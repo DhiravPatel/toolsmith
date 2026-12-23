@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Menu as MenuIcon, Search, Settings, ShieldCheck } from 'lucide-react'
+import { Menu as MenuIcon, Search, Settings } from 'lucide-react'
 import { Logo } from './Logo'
 import { ThemeMenu } from './ThemeMenu'
 import { IconButton } from '../ui/Button'
@@ -18,7 +18,7 @@ export function Topbar({ withMenu }: { withMenu: boolean }) {
   const setSettings = useUi((s) => s.setSettings)
   const setMobileNav = useUi((s) => s.setMobileNav)
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/80 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg">
       <div className="flex h-14 items-center gap-3 px-3 sm:px-5">
         {withMenu && (
           <IconButton label="Open tools menu" className="lg:hidden" onClick={() => setMobileNav(true)}>
@@ -26,13 +26,13 @@ export function Topbar({ withMenu }: { withMenu: boolean }) {
           </IconButton>
         )}
         <Logo />
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-0.5 md:flex">
+        <nav aria-label="Main" className="ml-5 hidden h-full items-center gap-6 md:flex">
           {nav.map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
               end
-              className={({ isActive }) => cn('rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors', isActive ? 'bg-surface-2 text-fg' : 'text-fg-muted hover:text-fg')}
+              className={({ isActive }) => cn('flex h-full items-center border-b-2 pt-0.5 text-sm', isActive ? 'border-accent font-medium text-fg' : 'border-transparent text-fg-muted hover:text-fg')}
             >
               {n.label}
             </NavLink>
@@ -42,24 +42,17 @@ export function Topbar({ withMenu }: { withMenu: boolean }) {
           <button
             type="button"
             onClick={() => setPalette(true)}
-            className="flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-[13px] text-fg-subtle shadow-sm transition-colors hover:border-line-strong hover:text-fg sm:w-60"
+            className="flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-surface px-2.5 text-[13px] text-fg-muted hover:border-fg-subtle hover:text-fg sm:w-56"
             aria-label="Search tools"
             aria-keyshortcuts="Control+K Meta+K"
           >
             <Search className="size-4 shrink-0" aria-hidden />
-            <span className="hidden flex-1 text-left sm:inline">Search 40+ tools…</span>
+            <span className="hidden flex-1 text-left sm:inline">Search tools</span>
             <span className="hidden items-center gap-0.5 sm:flex">
               <Kbd>{MOD_KEY}</Kbd>
               <Kbd>K</Kbd>
             </span>
           </button>
-          <span
-            className="hidden items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success ring-1 ring-success/20 ring-inset xl:flex"
-            title="Every tool runs in your browser. Nothing is uploaded."
-          >
-            <ShieldCheck className="size-3.5" aria-hidden />
-            100% local
-          </span>
           <ThemeMenu />
           <IconButton label="Settings" onClick={() => setSettings(true)}>
             <Settings aria-hidden />

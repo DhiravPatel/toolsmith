@@ -51,7 +51,7 @@ export function KeyValue({ label, children, mono = true, hint }: { label: ReactN
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex items-center gap-2 px-3.5 pt-3 pb-1.5">
-      <h3 className="text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">{children}</h3>
+      <h3 className="text-xs font-semibold text-fg-muted">{children}</h3>
       {aside && <div className="ml-auto flex items-center gap-1">{aside}</div>}
     </div>
   )

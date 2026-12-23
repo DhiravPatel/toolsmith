@@ -27,7 +27,7 @@ Text tools connect with **Send to…** so you can pipe one tool's output into an
 - CodeMirror 6 editors, cmdk command palette (⌘K), Radix primitives, sonner toasts
 - DuckDB-WASM for SQL, SheetJS for Excel, Papa Parse (in a worker) for CSV, TanStack Virtual for million-row grids
 - PWA (vite-plugin-pwa): installable and works offline after the first load
-- Light, dark and system themes via semantic CSS variables
+- Light (default), dark and system themes via semantic CSS variables
 
 ## Develop
 

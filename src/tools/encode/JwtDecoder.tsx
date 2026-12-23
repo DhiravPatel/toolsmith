@@ -497,14 +497,14 @@ function EncodeTab({ onUse }: { onUse: (token: string, secret: string, base64: b
       <Panes>
         <Pane title="Header & payload" fill={false} bodyClassName="flex flex-col">
           <div className="flex items-center gap-2 px-3.5 pt-3 pb-1.5">
-            <h3 className="text-[11px] font-semibold tracking-wide text-[var(--syn-tag)] uppercase">Header</h3>
+            <h3 className="text-xs font-semibold text-[var(--syn-tag)]">Header</h3>
             {typeof headerAlg === 'string' && headerAlg !== alg && <span className="text-xs text-fg-subtle">alg will be set to {alg}</span>}
           </div>
           <div className="mx-3.5 h-28 shrink-0 overflow-hidden rounded-lg border border-line">
             <CodeEditor label="Header JSON" language="json" value={headerText} onChange={setHeaderText} gutters={false} />
           </div>
           <div className="flex flex-wrap items-center gap-1 px-3.5 pt-3 pb-1.5">
-            <h3 className="mr-auto text-[11px] font-semibold tracking-wide text-[var(--syn-attr)] uppercase">Payload</h3>
+            <h3 className="mr-auto text-xs font-semibold text-[var(--syn-attr)]">Payload</h3>
             <Button size="xs" variant="ghost" onClick={() => setClaimTime('iat', 0)} disabled={!payload.ok}>
               iat = now
             </Button>

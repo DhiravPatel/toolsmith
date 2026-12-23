@@ -94,7 +94,7 @@ const markA = Decoration.mark({ class: 'cm-rx-a' })
 const markB = Decoration.mark({ class: 'cm-rx-b' })
 const highlightTheme = EditorView.theme({
   '.cm-rx-a': { backgroundColor: 'color-mix(in srgb, var(--accent) 24%, transparent)', borderRadius: '2px', boxShadow: '0 -1px 0 color-mix(in srgb, var(--accent) 55%, transparent) inset' },
-  '.cm-rx-b': { backgroundColor: 'color-mix(in srgb, var(--info) 24%, transparent)', borderRadius: '2px', boxShadow: '0 -1px 0 color-mix(in srgb, var(--info) 55%, transparent) inset' },
+  '.cm-rx-b': { backgroundColor: 'color-mix(in srgb, var(--warning) 24%, transparent)', borderRadius: '2px', boxShadow: '0 -1px 0 color-mix(in srgb, var(--warning) 55%, transparent) inset' },
 })
 
 /** Decorations for matches; shown only while the editor holds the text they were computed for. */
@@ -163,7 +163,7 @@ function MatchList({ result, names }: { result: MatchResult; names: (string | un
           return (
             <li key={`${m.index}-${i}`} className="rounded-xl border border-line bg-surface">
               <div className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-xs">
-                <span className={cn('size-2 shrink-0 rounded-full', i % 2 === 0 ? 'bg-accent' : 'bg-info')} aria-hidden />
+                <span className={cn('size-2 shrink-0 rounded-full', i % 2 === 0 ? 'bg-accent' : 'bg-warning')} aria-hidden />
                 <span className="font-semibold text-fg">Match {i + 1}</span>
                 <span className="text-fg-subtle tabular-nums">
                   index {formatNumber(m.index)}–{formatNumber(m.end)}
@@ -202,7 +202,7 @@ function CheatSheet({ onInsert, onUse }: { onInsert: (token: string) => void; on
   return (
     <div className="space-y-5 p-3.5">
       <section>
-        <h3 className="mb-2 text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">Common patterns</h3>
+        <h3 className="mb-2 text-xs font-semibold text-fg-muted">Common patterns</h3>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {COMMON_PATTERNS.map((p) => (
             <button key={p.name} type="button" onClick={() => onUse(p.pattern, p.flags)} className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-left text-[13px] font-medium text-fg transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent-soft-fg" title={`/${p.pattern}/${p.flags}`}>
@@ -213,7 +213,7 @@ function CheatSheet({ onInsert, onUse }: { onInsert: (token: string) => void; on
       </section>
       {CHEAT_SHEET.map((sec) => (
         <section key={sec.title}>
-          <h3 className="mb-1.5 text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">{sec.title}</h3>
+          <h3 className="mb-1.5 text-xs font-semibold text-fg-muted">{sec.title}</h3>
           <ul className="divide-y divide-line rounded-xl border border-line">
             {sec.items.map((it) => (
               <li key={it.token}>

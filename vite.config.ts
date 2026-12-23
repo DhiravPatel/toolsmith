@@ -17,8 +17,8 @@ export default defineConfig({
         name: 'Toolsmith — Developer & data tools',
         short_name: 'Toolsmith',
         description: 'Developer and data tools that never leave your browser.',
-        theme_color: '#0b0b0f',
-        background_color: '#0b0b0f',
+        theme_color: '#ffffff',
+        background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',
         icons: [

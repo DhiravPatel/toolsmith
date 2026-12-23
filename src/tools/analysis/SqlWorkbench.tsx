@@ -582,7 +582,7 @@ function SchemaSidebar({
   )
 }
 
-const SectionLabel = ({ children }: { children: ReactNode }) => <div className="px-3.5 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">{children}</div>
+const SectionLabel = ({ children }: { children: ReactNode }) => <div className="px-3.5 pt-2 pb-1 text-xs font-semibold text-fg-muted">{children}</div>
 
 function ColumnList({ columns, onInsert }: { columns: SchemaColumn[]; onInsert: (t: string) => void }) {
   return (

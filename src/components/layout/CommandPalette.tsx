@@ -9,7 +9,7 @@ import { usePrefs } from '@/store/prefs'
 import { Kbd } from '../ui/misc'
 
 const groupClass =
-  '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-fg-subtle [&_[cmdk-group-heading]]:uppercase'
+  '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-fg-subtle'
 
 export function CommandPalette() {
   const open = useUi((s) => s.paletteOpen)
@@ -66,7 +66,7 @@ export function CommandPalette() {
       }}
     >
       <RD.Portal>
-        <RD.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] data-[state=open]:animate-[fade-in_120ms_ease-out]" />
+        <RD.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-[fade-in_120ms_ease-out]" />
         <RD.Content className="fixed top-[12vh] left-1/2 z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-surface shadow-lift focus:outline-none">
           <RD.Title className="sr-only">Search tools</RD.Title>
           <RD.Description className="sr-only">Type to find a tool, then press Enter.</RD.Description>
@@ -133,8 +133,8 @@ export function CommandPalette() {
 
 function Item({ value, onSelect, icon, title, sub, hint }: { value: string; onSelect: () => void; icon: ReactNode; title: string; sub?: string; hint?: ReactNode }) {
   return (
-    <Command.Item value={value} onSelect={onSelect} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[13px] text-fg data-[selected=true]:bg-surface-2">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-fg-muted" aria-hidden>
+    <Command.Item value={value} onSelect={onSelect} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[13px] text-fg data-[selected=true]:bg-accent-soft data-[selected=true]:text-accent-soft-fg">
+      <span className="flex w-5 shrink-0 items-center justify-center text-fg-subtle" aria-hidden>
         {icon}
       </span>
       <span className="min-w-0 flex-1">

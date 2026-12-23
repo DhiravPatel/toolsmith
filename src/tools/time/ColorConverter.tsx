@@ -156,7 +156,7 @@ function ClosestMatch({ title, name, hex: h, distance, onPick }: { title: string
     <div className="flex items-center gap-3 bg-surface px-3.5 py-2.5">
       <SwatchButton hex={h} onPick={onPick} className="size-9 shrink-0" />
       <div className="min-w-0 flex-1">
-        <div className="text-[11px] font-medium tracking-wide text-fg-subtle uppercase">{title}</div>
+        <div className="text-xs font-medium text-fg-muted">{title}</div>
         <div className="flex items-center gap-2">
           <span className="truncate font-mono text-[13px] font-semibold text-fg">{name}</span>
           <span className="text-[11px] text-fg-subtle">{exact ? 'exact' : `ΔE ${num(distance, 1)}`}</span>

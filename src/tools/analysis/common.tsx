@@ -53,7 +53,7 @@ export function OptionGroup({ label, children, className, aside }: { label: Reac
   return (
     <div className={cn('space-y-1.5', className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">{label}</span>
+        <span className="text-xs font-semibold text-fg-muted">{label}</span>
         {aside}
       </div>
       {children}

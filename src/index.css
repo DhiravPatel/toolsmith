@@ -11,8 +11,8 @@
  * Never hard-code slate/zinc colours in components; use these.
  */
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -41,29 +41,37 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
 
-  --radius-card: 14px;
+  /* Tight radii everywhere: this is an instrument panel, not a card deck. */
+  --radius-card: 6px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  --shadow-sm: 0 0 #0000;
   --shadow-card: var(--shadow-card-v);
   --shadow-lift: var(--shadow-lift-v);
 }
 
 :root {
-  --bg: #fafafa;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --surface-3: #e4e4e7;
-  --fg: #18181b;
-  --fg-muted: #52525b;
-  --fg-subtle: #71717a;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
-  --inverse: #18181b;
-  --inverse-fg: #fafafa;
+  --surface-2: #f3f5f7;
+  --surface-3: #e3e7ec;
+  --fg: #14181f;
+  --fg-muted: #4a5361;
+  --fg-subtle: #68717f;
+  --line: #dde2e8;
+  --line-strong: #c3cad4;
+  --inverse: #14181f;
+  --inverse-fg: #ffffff;
 
-  --accent: #ea580c;
-  --accent-hover: #c2410c;
+  --accent: #1f3d99;
+  --accent-hover: #172f78;
   --accent-fg: #ffffff;
-  --accent-soft: #fff1e6;
-  --accent-soft-fg: #9a3412;
+  --accent-soft: #e9eefb;
+  --accent-soft-fg: #1f3d99;
 
   --success: #047857;
   --success-soft: #ecfdf5;
@@ -74,39 +82,39 @@
   --info: #0369a1;
   --info-soft: #f0f9ff;
 
-  --shadow-card-v: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 3px rgb(24 24 27 / 0.06);
-  --shadow-lift-v: 0 4px 12px rgb(24 24 27 / 0.06), 0 16px 40px rgb(24 24 27 / 0.12);
+  --shadow-card-v: 0 0 #0000;
+  --shadow-lift-v: 0 2px 6px rgb(20 24 31 / 0.08), 0 12px 32px rgb(20 24 31 / 0.14);
 
   /* Syntax highlighting (CodeMirror + inline code views). */
-  --syn-keyword: #a626a4;
-  --syn-string: #0f7b3f;
-  --syn-number: #b45309;
-  --syn-property: #1d4ed8;
-  --syn-comment: #8b8b95;
-  --syn-tag: #c2410c;
-  --syn-attr: #7c3aed;
-  --syn-bool: #0369a1;
-  --syn-fn: #0e7490;
+  --syn-keyword: #8a2583;
+  --syn-string: #1b6e3c;
+  --syn-number: #9a4a06;
+  --syn-property: #1f3d99;
+  --syn-comment: #717a88;
+  --syn-tag: #a13416;
+  --syn-attr: #5f3dc4;
+  --syn-bool: #0b6394;
+  --syn-fn: #0c6b80;
 }
 
 .dark {
-  --bg: #09090b;
-  --surface: #111114;
-  --surface-2: #18181c;
-  --surface-3: #27272a;
-  --fg: #f4f4f5;
-  --fg-muted: #a1a1aa;
-  --fg-subtle: #8b8b94;
-  --line: #232327;
-  --line-strong: #34343a;
-  --inverse: #f4f4f5;
-  --inverse-fg: #09090b;
+  --bg: #111419;
+  --surface: #111419;
+  --surface-2: #1a1f26;
+  --surface-3: #2b323c;
+  --fg: #e7eaee;
+  --fg-muted: #a5aebb;
+  --fg-subtle: #8791a0;
+  --line: #272d36;
+  --line-strong: #3a424e;
+  --inverse: #e7eaee;
+  --inverse-fg: #111419;
 
-  --accent: #fb923c;
-  --accent-hover: #fdba74;
-  --accent-fg: #1c0a00;
-  --accent-soft: rgb(251 146 60 / 0.12);
-  --accent-soft-fg: #fdba74;
+  --accent: #9db2ff;
+  --accent-hover: #bccaff;
+  --accent-fg: #0e1530;
+  --accent-soft: rgb(157 178 255 / 0.13);
+  --accent-soft-fg: #bccaff;
 
   --success: #34d399;
   --success-soft: rgb(52 211 153 / 0.1);
@@ -117,15 +125,15 @@
   --info: #38bdf8;
   --info-soft: rgb(56 189 248 / 0.1);
 
-  --shadow-card-v: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-card-v: 0 0 #0000;
   --shadow-lift-v: 0 8px 24px rgb(0 0 0 / 0.4), 0 24px 64px rgb(0 0 0 / 0.5);
 
   --syn-keyword: #d19bf7;
   --syn-string: #a5d6a7;
-  --syn-number: #fdba74;
+  --syn-number: #e8b47c;
   --syn-property: #93c5fd;
   --syn-comment: #71717a;
-  --syn-tag: #fb923c;
+  --syn-tag: #f0a58c;
   --syn-attr: #c4b5fd;
   --syn-bool: #7dd3fc;
   --syn-fn: #67e8f9;
@@ -137,7 +145,6 @@
   }
   body {
     @apply bg-bg font-sans text-fg antialiased;
-    font-feature-settings: "cv11", "ss01";
   }
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -170,12 +177,6 @@
     background-size: 16px 16px;
     background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   }
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, var(--line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-    background-size: 44px 44px;
-  }
   /* Rendered Markdown (Markdown preview tool). */
   .prose-doc {
     @apply text-[15px] leading-7 text-fg;
@@ -192,7 +193,7 @@
   .prose-doc :where(a) { @apply text-accent underline underline-offset-2; }
   .prose-doc :where(code):not(pre code) { @apply rounded bg-surface-2 px-1.5 py-0.5 text-[0.85em]; }
   .prose-doc :where(pre) { @apply overflow-x-auto rounded-lg bg-surface-2 p-4 text-[13px] leading-6; }
-  .prose-doc :where(blockquote) { @apply border-l-4 border-line-strong pl-4 text-fg-muted; }
+  .prose-doc :where(blockquote) { @apply border-l-2 border-line-strong pl-4 text-fg-muted; }
   .prose-doc :where(table) { @apply w-full border-collapse text-sm; }
   .prose-doc :where(th, td) { @apply border border-line px-3 py-1.5 text-left; }
   .prose-doc :where(th) { @apply bg-surface-2 font-semibold; }

@@ -38,7 +38,7 @@ export function MenuItem({ children, onSelect, icon, hint, danger, disabled }: {
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <DM.Label className="px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">{children}</DM.Label>
+  return <DM.Label className="px-2.5 pt-2 pb-1 text-xs font-semibold text-fg-muted">{children}</DM.Label>
 }
 
 export const MenuSeparator = () => <DM.Separator className="my-1 h-px bg-line" />

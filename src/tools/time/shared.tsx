@@ -140,7 +140,7 @@ export function ZoneSelect({ value, onChange, label = 'Time zone', className, ex
               >
                 <Check className={cn('size-3.5 shrink-0', tz === value ? 'text-accent' : 'invisible')} aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{tz.replace(/_/g, ' ')}</span>
-                {tz === local && <span className="text-[10px] font-medium tracking-wide text-fg-subtle uppercase">Local</span>}
+                {tz === local && <span className="text-xs font-medium text-fg-muted">Local</span>}
                 <span className="shrink-0 font-mono text-[11px] text-fg-subtle">{offsets.get(tz)}</span>
               </div>
             ))}

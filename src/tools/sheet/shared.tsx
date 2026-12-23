@@ -70,7 +70,7 @@ export function Section({ title, children, aside }: { title: ReactNode; children
   return (
     <section className="space-y-2.5 border-b border-line px-3.5 py-3.5 last:border-b-0">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[12px] font-semibold tracking-wide text-fg-muted uppercase">{title}</h3>
+        <h3 className="text-[12px] font-semibold text-fg-muted">{title}</h3>
         {aside}
       </div>
       {children}

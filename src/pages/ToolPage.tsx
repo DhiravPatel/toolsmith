@@ -1,7 +1,7 @@
 import { Suspense, useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ChevronRight, PanelLeftClose, PanelLeftOpen, ShieldCheck, Star } from 'lucide-react'
-import { categoryById, toolById } from '@/tools/registry'
+import { useParams } from 'react-router-dom'
+import { PanelLeftClose, PanelLeftOpen, Star } from 'lucide-react'
+import { toolById } from '@/tools/registry'
 import { ToolIdContext } from '@/hooks/useToolState'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePrefs } from '@/store/prefs'
@@ -26,7 +26,6 @@ export default function ToolPage() {
   }, [tool, visit])
 
   if (!tool) return <NotFoundPage />
-  const category = categoryById(tool.category)
   const fav = favorites.includes(tool.id)
   const Tool = tool.component
 
@@ -35,35 +34,19 @@ export default function ToolPage() {
       <div className="mb-4 flex flex-wrap items-start gap-3">
         <IconButton
           size="sm"
-          className="mt-1 hidden lg:inline-flex"
+          className="hidden lg:inline-flex"
           label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
           aria-keyshortcuts="Control+B Meta+B"
           onClick={() => update({ sidebarCollapsed: !collapsed })}
         >
           {collapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
         </IconButton>
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-accent shadow-card">
-          <tool.icon className="size-5" aria-hidden />
-        </div>
-        <div className="min-w-0 flex-1">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-xs text-fg-subtle">
-            <Link to="/tools" className="hover:text-fg">
-              Tools
-            </Link>
-            <ChevronRight className="size-3" aria-hidden />
-            <Link to={`/tools?c=${category.id}`} className="hover:text-fg">
-              {category.label}
-            </Link>
-          </nav>
-          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-fg sm:text-xl">{tool.name}</h1>
-          <p className="mt-0.5 text-[13px] text-fg-muted">{tool.description}</p>
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-0.5 pt-0.5">
+          <h1 className="text-xl font-semibold tracking-[-0.015em] text-fg">{tool.name}</h1>
+          <p className="text-sm text-fg-muted">{tool.description}</p>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-fg-subtle sm:flex" title="This tool runs entirely in your browser.">
-            <ShieldCheck className="size-3.5 text-success" aria-hidden />
-            Runs locally
-          </span>
-          <IconButton label={fav ? 'Remove from favourites' : 'Add to favourites'} active={fav} onClick={() => toggleFavorite(tool.id)}>
+          <IconButton size="sm" label={fav ? 'Remove from favourites' : 'Add to favourites'} active={fav} onClick={() => toggleFavorite(tool.id)}>
             <Star className={cn(fav && 'fill-current')} aria-hidden />
           </IconButton>
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { ChevronRight, Search, Star } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 import { CATEGORIES, scoreTool, TOOLS, toolById, type ToolDef } from '@/tools/registry'
 import { usePrefs } from '@/store/prefs'
 import { cn } from '@/lib/cn'
@@ -11,19 +11,10 @@ function ToolLink({ tool, onNavigate }: { tool: ToolDef; onNavigate?: () => void
       to={`/tools/${tool.id}`}
       onClick={onNavigate}
       className={({ isActive }) =>
-        cn(
-          'group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
-          isActive ? 'bg-surface text-fg font-medium shadow-sm ring-1 ring-line' : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
-        )
+        cn('block truncate border-l-2 py-[5px] pr-2 pl-3 text-[13px]', isActive ? 'border-accent bg-accent-soft font-medium text-accent-soft-fg' : 'border-transparent text-fg-muted hover:bg-surface-2 hover:text-fg')
       }
     >
-      {({ isActive }) => (
-        <>
-          <tool.icon className={cn('size-4 shrink-0', isActive ? 'text-accent' : 'text-fg-subtle group-hover:text-fg-muted')} aria-hidden />
-          <span className="truncate">{tool.name}</span>
-          {tool.isNew && <span className="ml-auto rounded bg-accent-soft px-1.5 text-[10px] font-semibold text-accent-soft-fg">NEW</span>}
-        </>
-      )}
+      {tool.name}
     </NavLink>
   )
 }
@@ -66,9 +57,9 @@ export function Sidebar({ onNavigate, className }: { onNavigate?: () => void; cl
           />
         </label>
       </div>
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto pb-6">
         {matches ? (
-          <div className="space-y-0.5">
+          <div>
             {matches.length === 0 && <p className="px-2.5 py-6 text-center text-[13px] text-fg-subtle">No tools match.</p>}
             {matches.map((t) => (
               <ToolLink key={t.id} tool={t} onNavigate={onNavigate} />
@@ -78,10 +69,10 @@ export function Sidebar({ onNavigate, className }: { onNavigate?: () => void; cl
           <>
             {favTools.length > 0 && (
               <div className="mb-3">
-                <p className="flex items-center gap-1.5 px-2.5 pt-2 pb-1.5 text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">
-                  <Star className="size-3" aria-hidden /> Favourites
+                <p className="flex items-center gap-1.5 px-3 pt-3 pb-1 text-[13px] font-semibold text-fg">
+                  Favourites
                 </p>
-                <div className="space-y-0.5">
+                <div>
                   {favTools.map((t) => (
                     <ToolLink key={t.id} tool={t} onNavigate={onNavigate} />
                   ))}
@@ -96,13 +87,13 @@ export function Sidebar({ onNavigate, className }: { onNavigate?: () => void; cl
                     type="button"
                     aria-expanded={!closed}
                     onClick={() => setCollapsed((s) => ({ ...s, [c.id]: !closed }))}
-                    className="flex w-full items-center gap-1.5 rounded-md px-2.5 pt-2.5 pb-1.5 text-left text-[11px] font-semibold tracking-wide text-fg-subtle uppercase hover:text-fg"
+                    className="flex w-full items-center gap-1.5 px-3 pt-3 pb-1 text-left text-[13px] font-semibold text-fg"
                   >
-                    <ChevronRight className={cn('size-3 transition-transform', !closed && 'rotate-90')} aria-hidden />
                     {c.short}
+                    <ChevronRight className={cn('ml-auto size-3 text-fg-subtle', !closed && 'rotate-90')} aria-hidden />
                   </button>
                   {!closed && (
-                    <div className="space-y-0.5">
+                    <div>
                       {TOOLS.filter((t) => t.category === c.id).map((t) => (
                         <ToolLink key={t.id} tool={t} onNavigate={onNavigate} />
                       ))}

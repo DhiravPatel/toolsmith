@@ -1,4 +1,3 @@
-import { ShieldCheck } from 'lucide-react'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 const sections = [
@@ -28,10 +27,7 @@ export default function PrivacyPage() {
   useDocumentTitle('Privacy')
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-14">
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-success-soft text-success ring-1 ring-success/20">
-        <ShieldCheck className="size-6" aria-hidden />
-      </span>
-      <h1 className="mt-5 text-3xl font-semibold tracking-tight text-fg">Privacy</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-fg">Privacy</h1>
       <p className="mt-3 text-lg text-fg-muted">The short version: everything runs in your browser, and nothing you enter is uploaded.</p>
       <div className="mt-10 space-y-8">
         {sections.map((s) => (

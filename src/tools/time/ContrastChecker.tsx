@@ -114,7 +114,7 @@ export default function ContrastChecker() {
             <Section title="WCAG 2.2" actions={<CopyButton text={`${result.fgHex} on ${result.bgHex}: ${formatRatio(result.checks.ratio)} (APCA Lc ${num(result.lc, 1)})`} label="Copy result" />}>
               <div className="flex items-end justify-between gap-3 px-3.5 pt-4 pb-3">
                 <div>
-                  <div className="text-[11px] font-medium tracking-wide text-fg-subtle uppercase">Contrast ratio</div>
+                  <div className="text-xs font-medium text-fg-muted">Contrast ratio</div>
                   <div className="font-mono text-4xl font-semibold text-fg tabular-nums">{formatRatio(result.checks.ratio)}</div>
                 </div>
                 <Badge tone={result.checks.normalAAA ? 'success' : result.checks.normalAA ? 'success' : result.checks.largeAA ? 'warning' : 'danger'} className="mb-1.5 text-xs">
@@ -230,7 +230,7 @@ function ApcaCard({ lc }: { lc: number }) {
     <Section title="APCA" meta={<span>0.0.98G-4g (WCAG 3 draft)</span>}>
       <div className="flex flex-wrap items-center gap-4 px-3.5 py-3">
         <div>
-          <div className="text-[11px] font-medium tracking-wide text-fg-subtle uppercase">Lightness contrast</div>
+          <div className="text-xs font-medium text-fg-muted">Lightness contrast</div>
           <div className="font-mono text-3xl font-semibold text-fg tabular-nums">Lc {num(lc, 1)}</div>
           <div className="text-xs text-fg-subtle">{polarity}</div>
         </div>

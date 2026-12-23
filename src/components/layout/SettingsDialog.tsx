@@ -31,7 +31,7 @@ export function SettingsDialog() {
     <Dialog open={open} onOpenChange={setOpen} title="Settings" description="Preferences are saved in this browser only." footer={<Button variant="primary" onClick={() => setOpen(false)}>Done</Button>}>
       <div className="space-y-6">
         <section className="space-y-3">
-          <h3 className="text-xs font-semibold tracking-wide text-fg-subtle uppercase">Appearance</h3>
+          <h3 className="text-xs font-semibold text-fg-muted">Appearance</h3>
           <Segmented<Theme>
             label="Theme"
             showLabel
@@ -46,7 +46,7 @@ export function SettingsDialog() {
           />
         </section>
         <section className="space-y-4">
-          <h3 className="text-xs font-semibold tracking-wide text-fg-subtle uppercase">Editor</h3>
+          <h3 className="text-xs font-semibold text-fg-muted">Editor</h3>
           <Segmented
             label="Font size"
             showLabel
@@ -70,7 +70,7 @@ export function SettingsDialog() {
           <Switch label="Wrap long lines" checked={p.editorWrap} onCheckedChange={(v) => p.update({ editorWrap: v })} />
         </section>
         <section className="space-y-3">
-          <h3 className="text-xs font-semibold tracking-wide text-fg-subtle uppercase">Privacy & storage</h3>
+          <h3 className="text-xs font-semibold text-fg-muted">Privacy & storage</h3>
           <Switch
             label="Remember tool inputs"
             description="Keeps what you typed in each tool between visits, in this browser only. Turn off on shared computers."

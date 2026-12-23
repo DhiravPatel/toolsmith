@@ -52,7 +52,7 @@ interface PaneProps {
 export function Pane({ title, meta, actions, footer, children, className, bodyClassName, fill = true }: PaneProps) {
   return (
     <section className={cn('flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-card', className)}>
-      <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line pr-1.5 pl-3.5">
+      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-line pr-1.5 pl-3.5">
         <h2 className="shrink-0 text-[13px] font-semibold text-fg">{title}</h2>
         {meta && <div className="flex min-w-0 items-center gap-1.5 truncate text-xs text-fg-subtle">{meta}</div>}
         {actions && <div className="ml-auto flex shrink-0 items-center gap-0.5">{actions}</div>}

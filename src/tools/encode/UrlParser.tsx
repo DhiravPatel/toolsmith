@@ -184,7 +184,7 @@ function ParamsTable({ params, onChange }: { params: QueryParam[]; onChange: (p:
       ) : (
         <table className="w-full table-fixed text-[13px]">
           <thead>
-            <tr className="border-b border-line text-left text-[11px] tracking-wide text-fg-subtle uppercase">
+            <tr className="border-b border-line text-left text-xs text-fg-muted">
               <th className="w-[38%] px-3.5 py-1.5 font-medium">Key</th>
               <th className="px-2 py-1.5 font-medium">Value (decoded)</th>
               <th className="w-10" />

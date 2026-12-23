@@ -24,7 +24,7 @@ interface PrefsState {
 export const usePrefs = create<PrefsState>()(
   persist(
     (set) => ({
-      theme: 'system',
+      theme: 'light',
       recent: [],
       favorites: [],
       rememberInputs: true,
@@ -38,7 +38,15 @@ export const usePrefs = create<PrefsState>()(
       update: (p) => set(p),
       clearHistory: () => set({ recent: [] }),
     }),
-    { name: 'toolsmith.prefs.v1', version: 1 },
+    {
+      name: 'toolsmith.prefs.v1',
+      version: 2,
+      // Before v2 'system' was the default, so a stored 'system' was rarely a choice.
+      migrate: (stored, version) => {
+        const s = stored as PrefsState
+        return version < 2 && s.theme === 'system' ? { ...s, theme: 'light' as const } : s
+      },
+    },
   ),
 )
 

@@ -122,9 +122,9 @@ export default function JsonFormatter() {
           footer={
             stats && (
               <span className="flex flex-wrap gap-x-4 gap-y-1">
-                <span>{formatNumber(stats.keys)} keys</span>
-                <span>{formatNumber(stats.objects)} objects</span>
-                <span>{formatNumber(stats.arrays)} arrays</span>
+                <span>{formatNumber(stats.keys)} {stats.keys === 1 ? 'key' : 'keys'}</span>
+                <span>{formatNumber(stats.objects)} {stats.objects === 1 ? 'object' : 'objects'}</span>
+                <span>{formatNumber(stats.arrays)} {stats.arrays === 1 ? 'array' : 'arrays'}</span>
                 <span>depth {stats.depth}</span>
               </span>
             )

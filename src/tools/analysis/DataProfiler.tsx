@@ -266,7 +266,7 @@ function ColumnCard({ p, rows, warned }: { p: ColumnProfile; rows: number; warne
           </dl>
           {p.text.patterns.length > 0 && (
             <div className="mt-2">
-              <div className="mb-1 text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">Patterns</div>
+              <div className="mb-1 text-xs font-semibold text-fg-muted">Patterns</div>
               <ul className="space-y-0.5 text-[12px]">
                 {p.text.patterns.slice(0, 3).map((pt) => (
                   <li key={pt.pattern} className="flex min-w-0 items-center gap-2">
@@ -285,7 +285,7 @@ function ColumnCard({ p, rows, warned }: { p: ColumnProfile; rows: number; warne
 
       {p.top.length > 0 && (
         <div className="mt-3">
-          <div className="mb-1 text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">Top values</div>
+          <div className="mb-1 text-xs font-semibold text-fg-muted">Top values</div>
           <ul className="space-y-1">
             {p.top.map((t) => (
               <li key={t.value} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 text-[12px]">

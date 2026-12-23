@@ -47,18 +47,14 @@ export function Dropzone({ accept, multiple, onFiles, title, hint, buttonLabel, 
       }}
       onDrop={onDrop}
       className={cn(
-        'flex flex-col items-center justify-center rounded-2xl border-2 border-dashed text-center transition-colors',
+        'flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed text-center transition-colors',
         compact ? 'gap-2 px-4 py-6' : 'gap-4 px-6 py-14',
-        over ? 'border-accent bg-accent-soft' : 'border-line-strong bg-surface hover:border-fg-subtle/50',
+        over ? 'border-accent bg-accent-soft' : 'border-line-strong bg-surface-2/50 hover:border-fg-subtle',
         disabled && 'pointer-events-none opacity-60',
         className,
       )}
     >
-      {!compact && (
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-surface-2 text-accent ring-1 ring-line">
-          <UploadCloud className="size-6" aria-hidden />
-        </div>
-      )}
+      {!compact && <UploadCloud className="size-6 stroke-[1.5] text-fg-subtle" aria-hidden />}
       <div>
         <p className={cn('font-semibold text-fg', compact ? 'text-sm' : 'text-base')}>{title ?? (multiple ? 'Drop files here' : 'Drop a file here')}</p>
         {hint && <p className="mt-1 text-sm text-fg-muted">{hint}</p>}

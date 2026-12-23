@@ -148,7 +148,7 @@ function EntityReference() {
         </label>
       </div>
       <table className="w-full text-[13px]">
-        <thead className="text-left text-[11px] tracking-wide text-fg-subtle uppercase">
+        <thead className="text-left text-xs text-fg-muted">
           <tr className="border-b border-line">
             <th className="w-12 px-3 py-1.5 font-medium">Char</th>
             <th className="px-3 py-1.5 font-medium">Named</th>
