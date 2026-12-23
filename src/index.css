@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: <html class="dark">. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens.
+ * Colours are semantic CSS variables that switch with the theme, exposed to
+ * Tailwind as utilities: bg-bg, bg-surface, text-fg, text-fg-muted,
+ * border-line, bg-accent, text-accent, bg-accent-soft, etc.
+ * Never hard-code slate/zinc colours in components; use these.
+ */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --radius-card: 14px;
+  --shadow-card: var(--shadow-card-v);
+  --shadow-lift: var(--shadow-lift-v);
+}
+
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --surface-3: #e4e4e7;
+  --fg: #18181b;
+  --fg-muted: #52525b;
+  --fg-subtle: #71717a;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --inverse: #18181b;
+  --inverse-fg: #fafafa;
+
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-fg: #ffffff;
+  --accent-soft: #fff1e6;
+  --accent-soft-fg: #9a3412;
+
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --info: #0369a1;
+  --info-soft: #f0f9ff;
+
+  --shadow-card-v: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 3px rgb(24 24 27 / 0.06);
+  --shadow-lift-v: 0 4px 12px rgb(24 24 27 / 0.06), 0 16px 40px rgb(24 24 27 / 0.12);
+
+  /* Syntax highlighting (CodeMirror + inline code views). */
+  --syn-keyword: #a626a4;
+  --syn-string: #0f7b3f;
+  --syn-number: #b45309;
+  --syn-property: #1d4ed8;
+  --syn-comment: #8b8b95;
+  --syn-tag: #c2410c;
+  --syn-attr: #7c3aed;
+  --syn-bool: #0369a1;
+  --syn-fn: #0e7490;
+}
+
+.dark {
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-2: #18181c;
+  --surface-3: #27272a;
+  --fg: #f4f4f5;
+  --fg-muted: #a1a1aa;
+  --fg-subtle: #8b8b94;
+  --line: #232327;
+  --line-strong: #34343a;
+  --inverse: #f4f4f5;
+  --inverse-fg: #09090b;
+
+  --accent: #fb923c;
+  --accent-hover: #fdba74;
+  --accent-fg: #1c0a00;
+  --accent-soft: rgb(251 146 60 / 0.12);
+  --accent-soft-fg: #fdba74;
+
+  --success: #34d399;
+  --success-soft: rgb(52 211 153 / 0.1);
+  --warning: #fbbf24;
+  --warning-soft: rgb(251 191 36 / 0.1);
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 0.1);
+  --info: #38bdf8;
+  --info-soft: rgb(56 189 248 / 0.1);
+
+  --shadow-card-v: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-lift-v: 0 8px 24px rgb(0 0 0 / 0.4), 0 24px 64px rgb(0 0 0 / 0.5);
+
+  --syn-keyword: #d19bf7;
+  --syn-string: #a5d6a7;
+  --syn-number: #fdba74;
+  --syn-property: #93c5fd;
+  --syn-comment: #71717a;
+  --syn-tag: #fb923c;
+  --syn-attr: #c4b5fd;
+  --syn-bool: #7dd3fc;
+  --syn-fn: #67e8f9;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  code,
+  kbd,
+  pre,
+  samp {
+    @apply font-mono;
+  }
+  /* Thin, theme-aware scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@layer components {
+  .checkerboard {
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(45deg, var(--surface-3) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--surface-3) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--surface-3) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--surface-3) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  /* Rendered Markdown (Markdown preview tool). */
+  .prose-doc {
+    @apply text-[15px] leading-7 text-fg;
+  }
+  .prose-doc :where(h1, h2, h3, h4) {
+    @apply mt-6 mb-3 font-semibold tracking-tight text-fg first:mt-0;
+  }
+  .prose-doc h1 { @apply text-3xl; }
+  .prose-doc h2 { @apply border-b border-line pb-1.5 text-2xl; }
+  .prose-doc h3 { @apply text-xl; }
+  .prose-doc :where(p, ul, ol, pre, blockquote, table) { @apply my-4; }
+  .prose-doc :where(ul) { @apply list-disc pl-6; }
+  .prose-doc :where(ol) { @apply list-decimal pl-6; }
+  .prose-doc :where(a) { @apply text-accent underline underline-offset-2; }
+  .prose-doc :where(code):not(pre code) { @apply rounded bg-surface-2 px-1.5 py-0.5 text-[0.85em]; }
+  .prose-doc :where(pre) { @apply overflow-x-auto rounded-lg bg-surface-2 p-4 text-[13px] leading-6; }
+  .prose-doc :where(blockquote) { @apply border-l-4 border-line-strong pl-4 text-fg-muted; }
+  .prose-doc :where(table) { @apply w-full border-collapse text-sm; }
+  .prose-doc :where(th, td) { @apply border border-line px-3 py-1.5 text-left; }
+  .prose-doc :where(th) { @apply bg-surface-2 font-semibold; }
+  .prose-doc :where(img) { @apply max-w-full rounded-lg; }
+  .prose-doc :where(hr) { @apply my-8 border-line; }
+  .prose-doc :where(input[type="checkbox"]) { @apply mr-2 accent-[var(--accent)]; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [data-state="active"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
