@@ -14,11 +14,12 @@ No sign-up, no uploads, no limits.
 | Encode & decode | Base64 (text & files), URL encode, JWT decoder/verifier/signer, HTML entities, URL parser, number base converter, string escape |
 | Generators | UUID v4/v7, ULID & Nano ID, hashes & HMAC, passwords & passphrases, QR codes, lorem ipsum, mock data, chmod calculator, key pairs (PEM, JWK, SSH) |
 | Text & code | Regex tester, text diff, SQL formatter, Markdown preview, case converter, word counter, line tools, code formatter (Prettier), hidden character finder |
-| API & front end | cURL converter (fetch, Axios, Python, Go, PHP), HTTP codes & MIME types, HTML to JSX, SVG optimiser, image converter |
-| Config & servers | Config converter (JSON, YAML, TOML, .env, .properties), .env compare, docker run to Compose, subnet calculator, certificate decoder, semver checker, log viewer |
+| API & front end | cURL converter (fetch, Axios, Python, Go, PHP), HTTP codes & MIME types, HTML to JSX, SVG optimiser, image converter, OpenAPI viewer, network capture (HAR) viewer, stack trace decoder (source maps) |
+| Config & servers | Config converter (JSON, YAML, TOML, .env, .properties), .env compare, docker run to Compose, subnet calculator, certificate decoder, semver checker, log viewer, Git command finder, secret remover, Kubernetes Secrets |
 | Time & colour | Timestamp converter, cron explainer, time-zone converter, colour converter, contrast checker |
-| Spreadsheet studio | Viewer & cleaner (filter, sort, dedupe, find/replace, split columns, fix dates, undo), merge/join, split, converter, compare two files, data quality checks, personal data masking, near-duplicate finder, reshape (unpivot, pivot, flip), JSON to tables |
-| SQL & analysis | SQL on files (DuckDB-WASM), with saved queries, Parquet export, placeholders and a query builder, pivot tables, chart builder, data profiler, data to SQL (PostgreSQL, MySQL, SQLite, SQL Server), schema diagram & types, schema compare & migration, query plan viewer (PostgreSQL), list to SQL IN, SQLite viewer (sql.js), SQL checker, schema converter, test data for a schema, connection string builder |
+| Spreadsheet studio | Viewer & cleaner (filter, sort, dedupe, find/replace, split columns, fix dates, undo), merge/join, split, converter, compare two files (with SQL to sync a table), data quality checks, personal data masking, near-duplicate finder, reshape (unpivot, pivot, flip), JSON to tables |
+| SQL & analysis | SQL on files (DuckDB-WASM), with saved queries, Parquet export, placeholders and a query builder, pivot tables, chart builder, data profiler, trends & forecast, what changed (drivers of a rise or fall), relationships (correlation), unusual values, A/B tests & group comparison, customer retention, funnel, customer groups (RFM), 80/20 analysis, bought together |
+| Databases | Data to SQL (PostgreSQL, MySQL, SQLite, SQL Server), schema diagram & types, schema compare & migration, query plan viewer (PostgreSQL), list to SQL IN, SQLite viewer (sql.js), SQL checker, schema converter, test data for a schema, connection string builder, SQL recipes, queries for a table (CRUD), backup & restore commands |
 
 Data tools share one in-memory workspace: open a file once and query, pivot, chart or profile it anywhere.
 Text tools connect with **Send to…** so you can pipe one tool's output into another.

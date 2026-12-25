@@ -68,10 +68,16 @@ export function detect(input: string): Detection | null {
 
   if (/\(cost=[\d.]+\.\.[\d.]+ rows=\d+ width=\d+\)/.test(t) || (/^[[{]/.test(t) && /"Node Type":/.test(t))) return { kind: 'Query plan', suggestions: [s('explain-plan', 'Find the slow steps')] }
 
+  if (/^\{\s*"log"\s*:\s*\{/.test(t) && /"entries"\s*:/.test(t)) return { kind: 'Network capture (HAR)', suggestions: [s('har', 'Find slow and failed requests')] }
+  if (/^\s*["']?(openapi|swagger)["']?\s*:\s*["']?[23]\./m.test(t.slice(0, 5000))) return { kind: 'OpenAPI file', suggestions: [s('openapi', 'Read its endpoints'), s('json-yaml', 'Convert it between JSON and YAML')] }
+  if (/^kind:\s*["']?Secret\b/m.test(t) && /^apiVersion:/m.test(t)) return { kind: 'Kubernetes Secret', suggestions: [s('kubernetes-secret', 'Read its values')] }
+  if (/^\s*at .*\.[cm]?js[^\s)]*:\d+:\d+\)?\s*$/m.test(t) || /^\S*@\S+\.js\S*:\d+:\d+$/m.test(t)) return { kind: 'Stack trace', suggestions: [s('stack-trace', 'Find the original file and line'), s('hide-secrets', 'Remove secrets from it')] }
+  if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(t)) return { kind: 'Text with a private key', suggestions: [s('hide-secrets', 'Remove it before sharing')] }
+
   const lines = t.split(/\r?\n/, 20).filter((l) => l.trim())
   const jsonLines = lines.length > 1 && lines.every((l) => /^\{.*\}$/.test(l.trim()))
   if (lines.length > 1 && (jsonLines || lines.filter((l) => /^\[?\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(l) || /\blevel=\w+/.test(l)).length >= lines.length / 2) && lines.some((l) => LOG_LEVEL.test(l)))
-    return { kind: 'Logs', suggestions: [s('logs', 'Search them and filter by level'), s('line-tools', 'Sort, dedupe or filter the lines')] }
+    return { kind: 'Logs', suggestions: [s('logs', 'Search them and filter by level'), s('hide-secrets', 'Remove passwords and tokens'), s('line-tools', 'Sort, dedupe or filter the lines')] }
 
   if (/^[[{]/.test(t) && !/^\[\[?[\w.-]+\]\]?\s*\n[\s\S]*=/.test(t)) {
     let valid = true
@@ -93,11 +99,11 @@ export function detect(input: string): Detection | null {
   if (/^<(!doctype html|html|head|body|div|p|span|a|ul|table)\b/i.test(t)) return { kind: 'HTML', suggestions: [s('html-jsx', 'Convert it to JSX'), s('code-format', 'Format it'), s('html-entities', 'Escape it')] }
   if (/^<[?!a-z]/i.test(t) && t.endsWith('>')) return { kind: 'XML', suggestions: [s('json-xml', 'Convert it to JSON'), s('html-entities', 'Escape it')] }
   if (/^create\s+(temp\w*\s+|unlogged\s+)?table\b/im.test(t) && /^(--|\/\*|create|set|drop|alter|begin|use|insert)/i.test(t))
-    return { kind: 'Database schema', suggestions: [s('sql-schema', 'Draw a diagram or generate types'), s('seed-data', 'Fill it with test data'), s('schema-convert', 'Convert it to another database'), s('schema-diff', 'Compare it with another version'), s('sql-formatter', 'Format it')] }
+    return { kind: 'Database schema', suggestions: [s('sql-schema', 'Draw a diagram or generate types'), s('crud-queries', 'Write queries for its tables'), s('seed-data', 'Fill it with test data'), s('schema-convert', 'Convert it to another database'), s('schema-diff', 'Compare it with another version'), s('sql-formatter', 'Format it')] }
   if (SQL.test(t)) return { kind: 'SQL', suggestions: [s('sql-formatter', 'Format it'), s('sql-check', 'Check it for mistakes'), s('sql', 'Run it on your files')] }
 
   const config = /^[\w+/-]+={1,2}$/.test(t) ? null : guessFormat(t) // a lone "abc==" is Base64
-  if (config === 'env') return { kind: '.env file', suggestions: [s('env-compare', 'Compare it with another .env file'), s('config', 'Convert it to JSON, YAML or TOML')] }
+  if (config === 'env') return { kind: '.env file', suggestions: [s('env-compare', 'Compare it with another .env file'), s('kubernetes-secret', 'Make a Kubernetes Secret'), s('config', 'Convert it to JSON, YAML or TOML')] }
   if (/^\s*(import\s.+from\s|export\s+(default|const|function|class|async)|(const|let|var)\s+[\w${[]+.*=|(async\s+)?function\s+\w+\s*\(|class\s+\w+.*\{|interface\s+\w+.*\{)/.test(t) || /^[.#@a-z][^{};\n]*\{\s*[\w-]+\s*:[^{}]*;[^{}]*\}/i.test(t)) return { kind: 'Code', suggestions: [s('code-format', 'Format it'), s('hidden-characters', 'Look for hidden characters'), s('text-diff', 'Compare it with another version')] }
   if (config === 'toml' || config === 'properties') return { kind: config === 'toml' ? 'TOML' : 'Properties file', suggestions: [s('config', 'Convert it to JSON or YAML')] }
 

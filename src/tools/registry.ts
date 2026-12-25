@@ -75,9 +75,28 @@ import {
   SearchCheck,
   Sprout,
   TableCellsSplit,
+  Archive,
+  BookOpenText,
+  Boxes,
+  Bug,
+  EyeOff,
+  GitBranch,
+  NotebookText,
+  PencilRuler,
+  Radio,
+  ArrowUpDown,
+  ChartNoAxesColumnDecreasing,
+  ChartScatter,
+  Filter,
+  Grid3x3,
+  Radar,
+  Scale,
+  ShoppingBasket,
+  TrendingUp,
+  Users,
 } from 'lucide-react'
 
-export type CategoryId = 'json' | 'encode' | 'generate' | 'text' | 'web' | 'ops' | 'time' | 'sheet' | 'analysis'
+export type CategoryId = 'json' | 'encode' | 'generate' | 'text' | 'web' | 'ops' | 'time' | 'sheet' | 'analysis' | 'database'
 
 export interface Category {
   id: CategoryId
@@ -92,11 +111,12 @@ export const CATEGORIES: Category[] = [
   { id: 'encode', label: 'Encode & decode', short: 'Encode & decode', description: 'Base64, URLs, JWTs, entities and number bases.', icon: Binary },
   { id: 'generate', label: 'Generators', short: 'Generators', description: 'IDs, hashes, passwords, QR codes and mock data.', icon: WandSparkles },
   { id: 'text', label: 'Text & code', short: 'Text & code', description: 'Regex, diffs, SQL, Markdown and text utilities.', icon: Type },
-  { id: 'web', label: 'API & front end', short: 'API & front end', description: 'cURL, HTTP codes, JSX, SVG and images.', icon: Globe },
-  { id: 'ops', label: 'Config & servers', short: 'Config & servers', description: 'Config files, Docker, networks, certificates and logs.', icon: ServerCog },
+  { id: 'web', label: 'API & front end', short: 'API & front end', description: 'OpenAPI, network captures, cURL, JSX and images.', icon: Globe },
+  { id: 'ops', label: 'Config & servers', short: 'Config & servers', description: 'Git, config files, Docker, Kubernetes, certificates and logs.', icon: ServerCog },
   { id: 'time', label: 'Time & colour', short: 'Time & colour', description: 'Timestamps, cron, time zones and colours.', icon: Clock },
   { id: 'sheet', label: 'Spreadsheet studio', short: 'Spreadsheets', description: 'Open, clean, merge, compare and check CSV and Excel.', icon: FileSpreadsheet },
-  { id: 'analysis', label: 'SQL & analysis', short: 'SQL & analysis', description: 'Query files, chart data, and work with schemas and query plans.', icon: Database },
+  { id: 'analysis', label: 'SQL & analysis', short: 'SQL & analysis', description: 'Query files with SQL, chart them, and find trends, causes and patterns.', icon: Sigma },
+  { id: 'database', label: 'Databases', short: 'Databases', description: 'Schemas, migrations, queries, test data and backups.', icon: Database },
 ]
 
 export const categoryById = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!
@@ -171,6 +191,9 @@ export const TOOLS: ToolDef[] = [
   t({ id: 'html-jsx', name: 'HTML to JSX', description: 'Convert HTML into JSX, with styles, attributes and self-closing tags fixed.', category: 'web', icon: CodeXml, keywords: ['react', 'component', 'classname', 'tsx', 'convert'], load: () => import('./web/HtmlToJsx') }),
   t({ id: 'svg', name: 'SVG optimiser', description: 'Shrink an SVG and get it as a React component, data URI or CSS.', category: 'web', icon: Shapes, keywords: ['svgo', 'icon', 'optimize', 'compress', 'minify', 'react', 'data uri', 'jsx'], load: () => import('./web/SvgTools') }),
   t({ id: 'image', name: 'Image converter', description: 'Convert, resize and compress images to WebP, JPEG or PNG.', category: 'web', icon: Image, keywords: ['compress', 'resize', 'webp', 'png', 'jpg', 'jpeg', 'exif', 'photo', 'optimize'], noShare: true, load: () => import('./web/ImageConverter') }),
+  t({ id: 'openapi', name: 'OpenAPI viewer', description: 'Read an OpenAPI or Swagger file: endpoints, fields, example bodies and cURL.', category: 'web', icon: BookOpenText, keywords: ['swagger', 'rest', 'api docs', 'endpoints', 'yaml', 'spec'], load: () => import('./daily/OpenApiViewer') }),
+  t({ id: 'har', name: 'Network capture viewer', description: 'Open a HAR file to find slow and failed requests, or clean it before sharing.', category: 'web', icon: Radio, keywords: ['har', 'devtools', 'waterfall', 'http archive', 'requests', 'performance', 'sanitize'], noShare: true, load: () => import('./daily/HarViewer') }),
+  t({ id: 'stack-trace', name: 'Stack trace decoder', description: 'Use source maps to turn a minified error into real file names and lines.', category: 'web', icon: Bug, keywords: ['source map', 'sourcemap', 'minified', 'error', 'exception', 'debug', 'production'], noShare: true, load: () => import('./daily/StackTrace') }),
 
   // Config & servers
   t({ id: 'config', name: 'Config converter', description: 'Convert between JSON, YAML, TOML, .env and .properties.', category: 'ops', icon: FileCog, keywords: ['toml', 'yaml', 'dotenv', 'env', 'properties', 'cargo', 'pyproject', 'spring', 'settings'], load: () => import('./ops/ConfigConverter') }),
@@ -180,6 +203,9 @@ export const TOOLS: ToolDef[] = [
   t({ id: 'certificate', name: 'Certificate decoder', description: 'See the expiry, domains and issuer inside a TLS certificate or CSR.', category: 'ops', icon: FileBadge, keywords: ['ssl', 'tls', 'x509', 'pem', 'csr', 'https', 'expiry', 'openssl', 'crt'], load: () => import('./ops/CertificateDecoder') }),
   t({ id: 'semver', name: 'Semver checker', description: 'Check which versions match a range such as ^1.4.0.', category: 'ops', icon: Tag, keywords: ['version', 'npm', 'range', 'package.json', 'caret', 'tilde', 'dependency'], load: () => import('./ops/SemverChecker') }),
   t({ id: 'logs', name: 'Log viewer', description: 'Read JSON and text logs with levels, search and expandable fields.', category: 'ops', icon: ScrollText, keywords: ['jsonl', 'ndjson', 'logfmt', 'pino', 'winston', 'kubectl', 'docker logs', 'errors', 'stack trace'], noShare: true, wide: true, load: () => import('./ops/LogViewer') }),
+  t({ id: 'git-help', name: 'Git command finder', description: 'Say what you want to do, such as undo a commit, and copy the right command.', category: 'ops', icon: GitBranch, keywords: ['git', 'undo', 'rebase', 'revert', 'reset', 'stash', 'cheat sheet', 'squash'], load: () => import('./daily/GitCommands') }),
+  t({ id: 'hide-secrets', name: 'Secret remover', description: 'Hide passwords, API keys, tokens and emails before you share logs or code.', category: 'ops', icon: EyeOff, keywords: ['redact', 'sanitize', 'api key', 'token', 'password', 'leak', 'scrub', 'ai prompt'], noShare: true, load: () => import('./daily/SecretRemover') }),
+  t({ id: 'kubernetes-secret', name: 'Kubernetes Secrets', description: 'Read the Base64 values in a Secret, or make one from a .env file.', category: 'ops', icon: Boxes, keywords: ['k8s', 'kubectl', 'base64', 'env', 'yaml', 'secret'], noShare: true, load: () => import('./daily/KubeSecrets') }),
 
   // Time & colour
   t({ id: 'timestamp', name: 'Timestamp converter', description: 'Convert Unix timestamps and dates across formats and time zones.', category: 'time', icon: CalendarClock, keywords: ['unix', 'epoch', 'date', 'iso 8601', 'time', 'milliseconds'], popular: true, load: () => import('./time/TimestampConverter') }),
@@ -205,16 +231,31 @@ export const TOOLS: ToolDef[] = [
   t({ id: 'pivot', name: 'Pivot table', description: 'Summarise data by rows and columns with sum, count, average and more.', category: 'analysis', icon: SplitSquareHorizontal, keywords: ['pivot', 'group by', 'aggregate', 'summary', 'crosstab'], wide: true, load: () => import('./analysis/PivotTable') }),
   t({ id: 'charts', name: 'Chart builder', description: 'Turn data into bar, line, area, scatter and pie charts. Export PNG or SVG.', category: 'analysis', icon: BarChart3, keywords: ['graph', 'plot', 'visualize', 'bar', 'line', 'pie'], wide: true, load: () => import('./analysis/ChartBuilder') }),
   t({ id: 'profile', name: 'Data profiler', description: 'See types, nulls, distinct values and distributions for every column.', category: 'analysis', icon: Search, keywords: ['stats', 'summary', 'describe', 'quality', 'nulls', 'eda'], wide: true, load: () => import('./analysis/DataProfiler') }),
-  t({ id: 'data-to-sql', name: 'Data to SQL', description: 'Turn CSV, Excel or JSON into CREATE TABLE, INSERT, upsert or UPDATE statements.', category: 'analysis', icon: FileOutput, keywords: ['csv to sql', 'excel to sql', 'json to sql', 'insert', 'upsert', 'create table', 'seed', 'import'], wide: true, load: () => import('./database/DataToSql') }),
-  t({ id: 'sql-schema', name: 'Schema diagram & types', description: 'Paste CREATE TABLE to get a table diagram, TypeScript, Zod, Prisma or docs.', category: 'analysis', icon: Waypoints, keywords: ['erd', 'er diagram', 'entity relationship', 'ddl', 'prisma', 'zod', 'mermaid', 'database'], load: () => import('./database/SchemaViewer') }),
-  t({ id: 'schema-diff', name: 'Schema compare & migration', description: 'Compare two database schemas and get the ALTER TABLE statements between them.', category: 'analysis', icon: GitCompareArrows, keywords: ['migration', 'alter table', 'ddl diff', 'schema diff', 'postgres', 'mysql'], load: () => import('./database/SchemaDiff') }),
-  t({ id: 'explain-plan', name: 'Query plan viewer', description: 'Paste PostgreSQL EXPLAIN output to see which steps are slow and what to try.', category: 'analysis', icon: Timer, keywords: ['explain analyze', 'slow query', 'performance', 'index', 'postgres', 'optimise', 'optimize'], load: () => import('./database/ExplainPlan') }),
-  t({ id: 'sql-list', name: 'List to SQL IN', description: 'Turn a pasted list of values into IN (…), VALUES or an array.', category: 'analysis', icon: ListTree, keywords: ['in clause', 'where in', 'values', 'quote list', 'ids'], load: () => import('./database/SqlList') }),
-  t({ id: 'sqlite', name: 'SQLite viewer', description: 'Open a .sqlite or .db file, browse and query it, or make one from your files.', category: 'analysis', icon: HardDrive, keywords: ['sqlite', 'db', 'database file', 'sqlite3', 'browser', 'django', 'mobile'], wide: true, load: () => import('./database/SqliteViewer') }),
-  t({ id: 'sql-check', name: 'SQL checker', description: 'Find mistakes, risky statements and slow patterns in a query before you run it.', category: 'analysis', icon: SearchCheck, keywords: ['lint', 'sql review', 'missing where', 'slow query', 'anti pattern'], load: () => import('./database/SqlCheck') }),
-  t({ id: 'schema-convert', name: 'Schema converter', description: 'Move CREATE TABLE between PostgreSQL, MySQL, SQLite and SQL Server.', category: 'analysis', icon: ArrowRightLeft, keywords: ['mysql to postgres', 'postgres to mysql', 'migrate', 'ddl', 'dialect', 'convert'], load: () => import('./database/SchemaConverter') }),
-  t({ id: 'seed-data', name: 'Test data for a schema', description: 'Fill your tables with realistic rows whose foreign keys really match.', category: 'analysis', icon: Sprout, keywords: ['seed', 'fake data', 'mock', 'fixtures', 'insert', 'foreign key'], load: () => import('./database/SeedData') }),
-  t({ id: 'connection-string', name: 'Connection string builder', description: 'Read or write database URLs for psql, JDBC, .env, Node.js, Python and .NET.', category: 'analysis', icon: Cable, keywords: ['database url', 'jdbc', 'dsn', 'postgres url', 'mongodb', 'redis', 'connection'], noShare: true, load: () => import('./database/ConnectionString') }),
+  t({ id: 'trends', name: 'Trends & forecast', description: 'See totals by day, week or month, compare with last year and look ahead.', category: 'analysis', icon: TrendingUp, keywords: ['time series', 'forecast', 'growth', 'moving average', 'seasonality', 'predict', 'over time'], wide: true, load: () => import('./insights/Trends') }),
+  t({ id: 'what-changed', name: 'What changed?', description: 'Find which products, countries or channels caused a rise or fall.', category: 'analysis', icon: ArrowUpDown, keywords: ['root cause', 'drivers', 'variance', 'contribution', 'why', 'drop', 'increase'], wide: true, load: () => import('./insights/WhatChanged') }),
+  t({ id: 'relationships', name: 'Relationships', description: 'Check which numbers move together, with a chart and a plain answer.', category: 'analysis', icon: ChartScatter, keywords: ['correlation', 'pearson', 'spearman', 'regression', 'scatter'], wide: true, load: () => import('./insights/Relationships') }),
+  t({ id: 'unusual-values', name: 'Unusual values', description: 'Find numbers far outside the usual range, in the whole file or within groups.', category: 'analysis', icon: Radar, keywords: ['outlier', 'anomaly', 'iqr', 'fraud', 'mistakes', 'extreme'], wide: true, load: () => import('./insights/Outliers') }),
+  t({ id: 'compare-groups', name: 'A/B test & group comparison', description: 'Check whether a difference between groups is real or just chance.', category: 'analysis', icon: Scale, keywords: ['ab test', 'significance', 'p value', 't test', 'conversion', 'sample size', 'experiment'], wide: true, load: () => import('./insights/CompareGroups') }),
+  t({ id: 'retention', name: 'Customer retention', description: 'See how many people come back after their first week or month.', category: 'analysis', icon: Grid3x3, keywords: ['cohort', 'churn', 'repeat customers', 'loyalty', 'heatmap'], wide: true, load: () => import('./insights/Cohorts') }),
+  t({ id: 'funnel', name: 'Funnel', description: 'See how many people get through each step, and where they stop.', category: 'analysis', icon: Filter, keywords: ['conversion', 'drop off', 'steps', 'events', 'checkout'], wide: true, load: () => import('./insights/Funnel') }),
+  t({ id: 'customer-groups', name: 'Customer groups', description: 'Sort customers into best, new, slipping away and more, from their orders.', category: 'analysis', icon: Users, keywords: ['rfm', 'segmentation', 'segments', 'recency', 'frequency', 'best customers'], wide: true, load: () => import('./insights/CustomerGroups') }),
+  t({ id: 'pareto', name: '80/20 analysis', description: 'Find the few items that make up most of the total.', category: 'analysis', icon: ChartNoAxesColumnDecreasing, keywords: ['pareto', 'abc analysis', 'ranking', 'top products', 'concentration'], wide: true, load: () => import('./insights/Pareto') }),
+  t({ id: 'bought-together', name: 'Bought together', description: 'Find products that sell together more often than chance.', category: 'analysis', icon: ShoppingBasket, keywords: ['market basket', 'association', 'cross sell', 'lift', 'recommendation', 'pairs'], wide: true, load: () => import('./insights/BoughtTogether') }),
+
+  // Databases
+  t({ id: 'data-to-sql', name: 'Data to SQL', description: 'Turn CSV, Excel or JSON into CREATE TABLE, INSERT, upsert or UPDATE statements.', category: 'database', icon: FileOutput, keywords: ['csv to sql', 'excel to sql', 'json to sql', 'insert', 'upsert', 'create table', 'seed', 'import'], wide: true, load: () => import('./database/DataToSql') }),
+  t({ id: 'sql-schema', name: 'Schema diagram & types', description: 'Paste CREATE TABLE to get a table diagram, TypeScript, Zod, Prisma or docs.', category: 'database', icon: Waypoints, keywords: ['erd', 'er diagram', 'entity relationship', 'ddl', 'prisma', 'zod', 'mermaid', 'database'], load: () => import('./database/SchemaViewer') }),
+  t({ id: 'schema-diff', name: 'Schema compare & migration', description: 'Compare two database schemas and get the ALTER TABLE statements between them.', category: 'database', icon: GitCompareArrows, keywords: ['migration', 'alter table', 'ddl diff', 'schema diff', 'postgres', 'mysql'], load: () => import('./database/SchemaDiff') }),
+  t({ id: 'explain-plan', name: 'Query plan viewer', description: 'Paste PostgreSQL EXPLAIN output to see which steps are slow and what to try.', category: 'database', icon: Timer, keywords: ['explain analyze', 'slow query', 'performance', 'index', 'postgres', 'optimise', 'optimize'], load: () => import('./database/ExplainPlan') }),
+  t({ id: 'sql-list', name: 'List to SQL IN', description: 'Turn a pasted list of values into IN (…), VALUES or an array.', category: 'database', icon: ListTree, keywords: ['in clause', 'where in', 'values', 'quote list', 'ids'], load: () => import('./database/SqlList') }),
+  t({ id: 'sqlite', name: 'SQLite viewer', description: 'Open a .sqlite or .db file, browse and query it, or make one from your files.', category: 'database', icon: HardDrive, keywords: ['sqlite', 'db', 'database file', 'sqlite3', 'browser', 'django', 'mobile'], wide: true, load: () => import('./database/SqliteViewer') }),
+  t({ id: 'sql-check', name: 'SQL checker', description: 'Find mistakes, risky statements and slow patterns in a query before you run it.', category: 'database', icon: SearchCheck, keywords: ['lint', 'sql review', 'missing where', 'slow query', 'anti pattern'], load: () => import('./database/SqlCheck') }),
+  t({ id: 'schema-convert', name: 'Schema converter', description: 'Move CREATE TABLE between PostgreSQL, MySQL, SQLite and SQL Server.', category: 'database', icon: ArrowRightLeft, keywords: ['mysql to postgres', 'postgres to mysql', 'migrate', 'ddl', 'dialect', 'convert'], load: () => import('./database/SchemaConverter') }),
+  t({ id: 'seed-data', name: 'Test data for a schema', description: 'Fill your tables with realistic rows whose foreign keys really match.', category: 'database', icon: Sprout, keywords: ['seed', 'fake data', 'mock', 'fixtures', 'insert', 'foreign key'], load: () => import('./database/SeedData') }),
+  t({ id: 'connection-string', name: 'Connection string builder', description: 'Read or write database URLs for psql, JDBC, .env, Node.js, Python and .NET.', category: 'database', icon: Cable, keywords: ['database url', 'jdbc', 'dsn', 'postgres url', 'mongodb', 'redis', 'connection'], noShare: true, load: () => import('./database/ConnectionString') }),
+  t({ id: 'sql-recipes', name: 'SQL recipes', description: 'Ready-made queries for duplicates, locks, table sizes, running totals and more.', category: 'database', icon: NotebookText, keywords: ['snippets', 'cheat sheet', 'duplicates', 'locks', 'table size', 'running queries', 'dba', 'window function'], load: () => import('./database/SqlRecipes') }),
+  t({ id: 'crud-queries', name: 'Queries for a table', description: 'Get list, get, create, update and delete queries from your CREATE TABLE.', category: 'database', icon: PencilRuler, keywords: ['crud', 'prepared statement', 'parameters', 'insert', 'update', 'repository', 'placeholders'], load: () => import('./database/CrudQueries') }),
+  t({ id: 'db-backup', name: 'Backup & restore commands', description: 'Build pg_dump, mysqldump, mongodump and SQLite commands, with or without Docker.', category: 'database', icon: Archive, keywords: ['pg_dump', 'pg_restore', 'mysqldump', 'mongodump', 'dump', 'restore', 'copy database'], load: () => import('./database/BackupCommands') }),
 ]
 
 export const toolById = (id: string) => TOOLS.find((tool) => tool.id === id)

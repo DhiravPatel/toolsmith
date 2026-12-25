@@ -41,9 +41,9 @@ export function heatColor(t: number, dark: boolean): { bg: string; fg: string } 
   // In dark mode start further up the ramp and blend with the surface so low values recede.
   const idx = Math.round(clamped * (SEQUENTIAL.length - 1))
   const color = SEQUENTIAL[idx]
-  const alpha = dark ? 0.25 + clamped * 0.75 : 0.35 + clamped * 0.65
+  const alpha = dark ? 0.25 + clamped * 0.75 : 1
   const bg = `color-mix(in srgb, ${color} ${Math.round(alpha * 100)}%, transparent)`
-  const fg = idx >= 7 ? '#ffffff' : dark ? 'var(--fg)' : '#0e3d7e'
+  const fg = idx >= 7 ? '#ffffff' : dark ? 'var(--fg)' : '#0a2a57'
   return { bg, fg }
 }
 

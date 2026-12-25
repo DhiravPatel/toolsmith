@@ -7,18 +7,22 @@ import { useDatasetHandoff } from '@/components/data/useDatasetHandoff'
 import { ExportMenu } from '@/components/data/ExportMenu'
 import { Button } from '@/components/ui/Button'
 import { Dropzone } from '@/components/ui/Dropzone'
-import { Checkbox } from '@/components/ui/Field'
+import { Checkbox, Input, Segmented, Select } from '@/components/ui/Field'
 import { EmptyState, Notice, Spinner } from '@/components/ui/misc'
 import { useToolState } from '@/hooks/useToolState'
 import { useDatasets } from '@/store/datasets'
 import { DATA_ACCEPT } from '@/lib/data/parse'
 import { sampleOrders } from '@/lib/data/sample'
-import { formatNumber, pluralize } from '@/lib/format'
+import { errorMessage, formatNumber, pluralize } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import type { Dataset } from '@/lib/data/types'
 import { suggestKeys } from '../sheet/combine'
 import { useAsyncCompute } from '../sheet/hooks'
 import { FieldChips, OptionGroup, SaveDatasetButton } from './common'
+import { SQL_DIALECTS, type SqlDialect } from '../database/rowsToSql'
+import { syncSql } from './syncSql'
+import { CodeEditor } from '@/components/tool/CodeEditor'
+import { OutputActions } from '@/components/tool/actions'
 import { compareTables, comparisonTable, type RowStatus } from './compare'
 
 const STATUS: { id: RowStatus; label: string; dot: string }[] = [
@@ -83,9 +87,21 @@ function Compare({ a, b, setA, setB }: { a: Dataset; b: Dataset; setA: (id: stri
   const [trim, setTrim] = useToolState('trim', true)
   const [show, setShow] = useState<RowStatus[]>(['changed', 'added', 'removed'])
 
+  const [view, setView] = useState<'rows' | 'sql'>('rows')
+  const [dialect, setDialect] = useToolState<SqlDialect>('dialect', 'postgresql')
+  const [table, setTable] = useState(() => b.name.replace(/[-_ ]?(after|new|v?\d+)$/i, '').replace(/[^\w.]+/g, '_') || 'my_table')
+
   const { value: c, busy, error } = useAsyncCompute(() => compareTables(a, b, { keys: keys.map((i) => shared[i]), ignore: ignore.map((i) => shared[i]), ignoreCase, trim }), [a, b, keys, ignore, ignoreCase, trim], keys.length > 0)
-  const table = useMemo(() => (c ? comparisonTable(a, b, c, show) : null), [a, b, c, show])
+  const result = useMemo(() => (c ? comparisonTable(a, b, c, show) : null), [a, b, c, show])
   const changedCells = useMemo(() => c?.rows.filter((r) => show.includes(r.status)) ?? [], [c, show])
+  const sql = useMemo(() => {
+    if (view !== 'sql' || !c) return { text: '', error: null }
+    try {
+      return { text: syncSql(a, b, c, keys.map((i) => shared[i]), table.trim() || 'my_table', dialect, show), error: null }
+    } catch (e) {
+      return { text: '', error: errorMessage(e) }
+    }
+  }, [view, a, b, c, keys, shared, table, dialect, show])
   const busiest = c ? c.perColumn.map((n, i) => ({ n, name: c.shared[i] })).filter((x) => x.n).sort((x, y) => y.n - x.n) : []
 
   return (
@@ -147,12 +163,15 @@ function Compare({ a, b, setA, setB }: { a: Dataset; b: Dataset; setA: (id: stri
           meta={busy && <Spinner className="size-3.5" />}
           className="min-h-[520px]"
           actions={
-            table && (
+            result &&
+            (view === 'sql' ? (
+              <OutputActions text={sql.text} fileName={`update-${table || 'table'}.sql`} sendTo={['sql-check']} />
+            ) : (
               <>
-                <SaveDatasetButton table={() => table} source="File comparison" />
-                <ExportMenu table={table} />
+                <SaveDatasetButton table={() => result} source="File comparison" />
+                <ExportMenu table={result} />
               </>
-            )
+            ))
           }
         >
           {!keys.length ? (
@@ -161,7 +180,7 @@ function Compare({ a, b, setA, setB }: { a: Dataset; b: Dataset; setA: (id: stri
             </EmptyState>
           ) : (
             c &&
-            table && (
+            result && (
               <div className="absolute inset-0 flex flex-col">
                 <div className="flex shrink-0 flex-wrap gap-1.5 border-b border-line p-2" role="group" aria-label="Rows to show">
                   {STATUS.map((s) => {
@@ -173,13 +192,16 @@ function Compare({ a, b, setA, setB }: { a: Dataset; b: Dataset; setA: (id: stri
                       </button>
                     )
                   })}
+                  <Segmented label="View" className="ml-auto" value={view} onChange={setView} options={[{ value: 'rows', label: 'Rows' }, { value: 'sql', label: 'SQL to update a table' }]} />
                 </div>
                 <div className="relative min-h-0 flex-1">
-                  {table.rows.length ? (
+                  {view === 'sql' ? (
+                    <SyncSql error={sql.error} text={sql.text} dialect={dialect} setDialect={setDialect} table={table} setTable={setTable} />
+                  ) : result.rows.length ? (
                     <DataGrid
                       label="Differences"
-                      columns={table.columns}
-                      rows={table.rows}
+                      columns={result.columns}
+                      rows={result.rows}
                       cellClassName={(r, col) => {
                         const d = changedCells[r]
                         if (!d) return undefined
@@ -200,5 +222,47 @@ function Compare({ a, b, setA, setB }: { a: Dataset; b: Dataset; setA: (id: stri
         </Pane>
       </div>
     </ToolLayout>
+  )
+}
+
+const PREVIEW = 200_000
+
+function SyncSql({ text, error, dialect, setDialect, table, setTable }: { text: string; error: string | null; dialect: SqlDialect; setDialect: (d: SqlDialect) => void; table: string; setTable: (t: string) => void }) {
+  return (
+    <div className="absolute inset-0 flex flex-col">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[13px] text-fg-muted">
+        <span>Make</span>
+        <Input aria-label="Table name" value={table} onChange={(e) => setTable(e.target.value)} className="h-8 w-44 font-mono text-[13px]" spellCheck={false} />
+        <span>match the After file in</span>
+        <Select aria-label="Database" value={dialect} onChange={(e) => setDialect(e.target.value as SqlDialect)} className="h-8 w-auto text-[13px]">
+          {SQL_DIALECTS.map((d) => (
+            <option key={d.value} value={d.value}>
+              {d.label}
+            </option>
+          ))}
+        </Select>
+      </div>
+      {error ? (
+        <Notice tone="danger" className="m-3" icon={<AlertCircle />}>
+          {error}
+        </Notice>
+      ) : !text ? (
+        <EmptyState icon={<GitCompare />} title="Nothing to change">
+          Turn on Changed, Added or Removed above to include those rows.
+        </EmptyState>
+      ) : (
+        <>
+          <div className="relative min-h-0 flex-1">
+            <div className="absolute inset-0 overflow-auto">
+              <CodeEditor label="SQL to update the table" value={text.slice(0, PREVIEW)} readOnly language="sql" />
+            </div>
+          </div>
+          <p className="shrink-0 border-t border-line px-3.5 py-2 text-xs text-fg-muted">
+            {text.length > PREVIEW && 'Showing the start only. Copy or download to get all of it. '}
+            Columns that are in only one file are left out. Use the buttons above to choose which rows to include.
+          </p>
+        </>
+      )}
+    </div>
   )
 }
