@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { AlertCircle, BookOpen, ChevronRight, Database, FileText, FileUp, FlaskConical, History, Loader2, Play, Square, Table2, Trash2, X } from 'lucide-react'
+import { AlertCircle, AlignLeft, BookOpen, Bookmark, ChartColumn, ChevronRight, Database, FileText, FileUp, FlaskConical, History, ListFilter, Loader2, Play, Save, Square, Table2, Trash2, X } from 'lucide-react'
 import { EditorState, Prec, type Extension } from '@codemirror/state'
 import { keymap } from '@codemirror/view'
 import { schemaCompletionSource } from '@codemirror/lang-sql'
@@ -13,12 +14,15 @@ import { useLoadFiles, useLoadSample } from '@/components/data/DatasetPicker'
 import { useFilePicker } from '@/components/ui/Dropzone'
 import { Button, IconButton } from '@/components/ui/Button'
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@/components/ui/Menu'
+import { Dialog } from '@/components/ui/Dialog'
+import { Field, Input } from '@/components/ui/Field'
 import { Badge, EmptyState, Kbd, MOD_KEY, Notice, Spinner } from '@/components/ui/misc'
 import { useToolState } from '@/hooks/useToolState'
 import { useHotkey } from '@/hooks/useHotkey'
 import { useHandoff } from '@/hooks/useHandoff'
 import { useDatasets } from '@/store/datasets'
 import { compareCells } from '@/lib/data/infer'
+import { downloadBlob } from '@/lib/download'
 import { toJson } from '@/lib/data/export'
 import { DATA_ACCEPT, SPREADSHEET_EXT } from '@/lib/data/parse'
 import { errorMessage, extName, formatBytes, formatNumber, pluralize } from '@/lib/format'
@@ -36,6 +40,7 @@ import {
   loadEngine,
   loadSchema,
   QueryCancelled,
+  queryToParquet,
   registeredFiles,
   registerFile,
   runStatement,
@@ -50,6 +55,9 @@ import {
   type TableMapping,
 } from './duckdb'
 import { SaveDatasetButton } from './common'
+import { fillParams, findParams } from './buildSelect'
+import { QueryBuilder } from './QueryBuilder'
+import { toolById } from '../registry'
 
 const MAX_RESULT_ROWS = 1_000_000
 const SEND_JSON_ROWS = 5_000
@@ -62,6 +70,14 @@ interface HistoryEntry {
   rows?: number
   ms?: number
 }
+
+interface SavedQuery {
+  name: string
+  sql: string
+}
+
+/** Tools that can carry on with a query result. */
+const OPEN_IN = ['charts', 'pivot', 'spreadsheet', 'profile', 'data-to-sql']
 
 type Outcome =
   | { kind: 'rows'; result: QueryResult; ms: number; statements: number; sql: string }
@@ -131,6 +147,13 @@ export default function SqlWorkbench() {
   const datasets = useDatasets((s) => s.datasets)
   const [sql, setSql] = useToolState('sql', DEFAULT_SQL)
   const [history, setHistory] = useToolState<HistoryEntry[]>('history', [])
+  const [saved, setSaved] = useToolState<SavedQuery[]>('saved', [])
+  const [params, setParams] = useToolState<Record<string, string>>('params', {})
+  const [building, setBuilding] = useState(false)
+  const [naming, setNaming] = useState<string | null>(null)
+  const addDataset = useDatasets((s) => s.add)
+  const navigate = useNavigate()
+  const paramNames = useMemo(() => findParams(sql), [sql])
   useHandoff(setSql)
 
   const [mappings, setMappings] = useState<TableMapping[]>([])
@@ -185,12 +208,17 @@ export default function SqlWorkbench() {
     view.focus()
   }
 
-  const run = useCallback(async () => {
+  const run = useCallback(async (only?: string) => {
     if (!engine || running) return
     const view = editor.current?.view
     const sel = view?.state.selection.main
-    const text = sel && !sel.empty ? view!.state.sliceDoc(sel.from, sel.to) : sql
-    const statements = splitSql(text)
+    const text = only ?? (sel && !sel.empty ? view!.state.sliceDoc(sel.from, sel.to) : sql)
+    const blank = findParams(text).filter((n) => !params[n])
+    if (blank.length) {
+      toast.error(`Fill in ${blank.join(' and ')} first`, { description: 'The boxes are above the query.' })
+      return
+    }
+    const statements = splitSql(fillParams(text, params))
     if (!statements.length) {
       toast.message('Nothing to run', { description: 'Write a SQL statement first.' })
       return
@@ -224,7 +252,23 @@ export default function SqlWorkbench() {
       // DDL may have created or dropped tables.
       void refreshSchema(engine)
     }
-  }, [engine, running, sql, setHistory, refreshSchema])
+  }, [engine, running, sql, params, setHistory, refreshSchema])
+
+  const formatSql = async () => {
+    try {
+      const { format } = await import('sql-formatter')
+      setSql(format(sql, { language: 'duckdb', keywordCase: 'upper', paramTypes: { custom: [{ regex: String.raw`\{\{\s*\w+\s*\}\}` }] } }))
+    } catch (err) {
+      toast.error('Could not format this SQL', { description: errorMessage(err).split('\n')[0] })
+    }
+  }
+  const saveQuery = () => {
+    const name = naming?.trim()
+    if (!name) return
+    setSaved((q) => [{ name, sql }, ...q.filter((x) => x.name !== name)])
+    setNaming(null)
+    toast.success(`Saved “${name}”`)
+  }
 
   const cancel = () => {
     if (!engine || !running) return
@@ -302,6 +346,21 @@ export default function SqlWorkbench() {
     return toJson({ ...t, rows: t.rows.slice(0, SEND_JSON_ROWS) })
   }
 
+  const saveParquet = async () => {
+    if (!engine || outcome?.kind !== 'rows') return
+    try {
+      downloadBlob(await queryToParquet(engine, outcome.sql), 'query_result.parquet')
+    } catch (err) {
+      toast.error('Could not make a Parquet file', { description: duckErrorMessage(err).split('\n')[0] })
+    }
+  }
+  const openIn = (tool: string) => {
+    const t = resultTable()
+    if (!t) return
+    addDataset(t, 'SQL query')
+    navigate(`/tools/${tool}`)
+  }
+
   return (
     <ToolLayout>
       <Toolbar>
@@ -315,6 +374,12 @@ export default function SqlWorkbench() {
           </Button>
         )}
         <ToolbarDivider />
+        <Button size="sm" variant="ghost" icon={<ListFilter aria-hidden />} onClick={() => setBuilding(true)} disabled={!schema.length} title={schema.length ? undefined : 'Open a file or the sample data first'}>
+          Build a query
+        </Button>
+        <Button size="sm" variant="ghost" icon={<AlignLeft aria-hidden />} onClick={() => void formatSql()} disabled={!sql.trim()}>
+          Format
+        </Button>
         <Menu
           align="start"
           trigger={
@@ -336,6 +401,48 @@ export default function SqlWorkbench() {
             <MenuItem icon={<FlaskConical />} onSelect={() => loadSample()}>
               Load sample data for examples
             </MenuItem>
+          )}
+        </Menu>
+        <Menu
+          align="start"
+          trigger={
+            <Button size="sm" variant="ghost" icon={<Bookmark aria-hidden />}>
+              Saved{saved.length > 0 && <span className="text-fg-subtle">{saved.length}</span>}
+            </Button>
+          }
+        >
+          <MenuItem icon={<Save />} onSelect={() => setNaming('')} disabled={!sql.trim()}>
+            Save this query
+          </MenuItem>
+          {saved.length > 0 && (
+            <>
+              <MenuSeparator />
+              <MenuLabel>Saved queries</MenuLabel>
+              {saved.map((q) => (
+                <MenuItem key={q.name} onSelect={() => setSql(q.sql)}>
+                  <span className="block max-w-72 truncate">{q.name}</span>
+                </MenuItem>
+              ))}
+              <MenuSeparator />
+              {saved.some((q) => q.sql === sql) && (
+                <MenuItem
+                  icon={<Trash2 />}
+                  danger
+                  onSelect={() => {
+                    const before = saved
+                    setSaved(saved.filter((q) => q.sql !== sql))
+                    toast('Query deleted', { action: { label: 'Undo', onClick: () => setSaved(before) } })
+                  }}
+                >
+                  Delete “{saved.find((q) => q.sql === sql)!.name}”
+                </MenuItem>
+              )}
+              {!saved.some((q) => q.sql === sql) && (
+                <MenuItem disabled onSelect={() => {}}>
+                  Open a saved query to delete it
+                </MenuItem>
+              )}
+            </>
           )}
         </Menu>
         <Menu
@@ -403,6 +510,17 @@ export default function SqlWorkbench() {
         </Notice>
       )}
 
+      {paramNames.length > 0 && (
+        <div className="flex flex-wrap items-end gap-3 border-y border-line py-2.5">
+          {paramNames.map((n) => (
+            <Field key={n} label={n}>
+              {(p) => <Input {...p} value={params[n] ?? ''} onChange={(e) => setParams((v) => ({ ...v, [n]: e.target.value }))} className="h-8 w-44 font-mono text-[13px]" spellCheck={false} />}
+            </Field>
+          ))}
+          <p className="pb-1.5 text-xs text-fg-subtle">Text is quoted for you, so write {'{{name}}'} without quotes.</p>
+        </div>
+      )}
+
       <div className="grid min-h-0 flex-1 gap-3 lg:h-[calc(100dvh-15rem)] lg:min-h-[560px] lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[270px_minmax(0,1fr)]">
         <SchemaSidebar
           engine={engine}
@@ -428,9 +546,27 @@ export default function SqlWorkbench() {
             actions={
               result && (
                 <>
+                  <Menu
+                    trigger={
+                      <Button size="sm" variant="ghost" icon={<ChartColumn aria-hidden />}>
+                        Open in
+                      </Button>
+                    }
+                  >
+                    {OPEN_IN.map((id) => {
+                      const tool = toolById(id)
+                      return (
+                        tool && (
+                          <MenuItem key={id} icon={<tool.icon />} onSelect={() => openIn(id)}>
+                            {tool.name}
+                          </MenuItem>
+                        )
+                      )
+                    })}
+                  </Menu>
                   <SendToMenu text={jsonText} targets={['json-formatter']} />
                   <SaveDatasetButton table={resultTable} source="SQL query" />
-                  <ExportMenu table={() => resultTable()!} />
+                  <ExportMenu table={() => resultTable()!} extra={<MenuItem onSelect={() => void saveParquet()}>Parquet</MenuItem>} />
                 </>
               )
             }
@@ -439,6 +575,34 @@ export default function SqlWorkbench() {
           </Pane>
         </div>
       </div>
+
+      <QueryBuilder
+        open={building}
+        onOpenChange={setBuilding}
+        schema={schema}
+        onUse={(q, now) => {
+          setSql(q)
+          if (now) void run(q)
+        }}
+      />
+      <Dialog
+        open={naming !== null}
+        onOpenChange={(o) => !o && setNaming(null)}
+        size="sm"
+        title="Save this query"
+        footer={
+          <>
+            <Button onClick={() => setNaming(null)}>Cancel</Button>
+            <Button variant="accent" onClick={saveQuery} disabled={!naming?.trim()}>
+              Save query
+            </Button>
+          </>
+        }
+      >
+        <Field label="Name" hint={saved.some((q) => q.name === naming?.trim()) ? 'This replaces the saved query with the same name.' : 'Kept in this browser.'}>
+          {(p) => <Input {...p} autoFocus value={naming ?? ''} onChange={(e) => setNaming(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && saveQuery()} placeholder="Monthly revenue" />}
+        </Field>
+      </Dialog>
     </ToolLayout>
   )
 }

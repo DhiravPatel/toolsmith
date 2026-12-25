@@ -59,6 +59,22 @@ import {
   Terminal,
   CodeXml,
   ListChecks,
+  ClipboardCheck,
+  FileOutput,
+  GitCompareArrows,
+  Rows3,
+  Timer,
+  VenetianMask,
+  Waypoints,
+  ListTree,
+  ArrowRightLeft,
+  Cable,
+  CopyCheck,
+  HardDrive,
+  Rotate3d,
+  SearchCheck,
+  Sprout,
+  TableCellsSplit,
 } from 'lucide-react'
 
 export type CategoryId = 'json' | 'encode' | 'generate' | 'text' | 'web' | 'ops' | 'time' | 'sheet' | 'analysis'
@@ -79,8 +95,8 @@ export const CATEGORIES: Category[] = [
   { id: 'web', label: 'API & front end', short: 'API & front end', description: 'cURL, HTTP codes, JSX, SVG and images.', icon: Globe },
   { id: 'ops', label: 'Config & servers', short: 'Config & servers', description: 'Config files, Docker, networks, certificates and logs.', icon: ServerCog },
   { id: 'time', label: 'Time & colour', short: 'Time & colour', description: 'Timestamps, cron, time zones and colours.', icon: Clock },
-  { id: 'sheet', label: 'Spreadsheet studio', short: 'Spreadsheets', description: 'Open, clean, merge, split and convert CSV and Excel.', icon: FileSpreadsheet },
-  { id: 'analysis', label: 'SQL & analysis', short: 'SQL & analysis', description: 'Query files with SQL, pivot, chart and profile data.', icon: Database },
+  { id: 'sheet', label: 'Spreadsheet studio', short: 'Spreadsheets', description: 'Open, clean, merge, compare and check CSV and Excel.', icon: FileSpreadsheet },
+  { id: 'analysis', label: 'SQL & analysis', short: 'SQL & analysis', description: 'Query files, chart data, and work with schemas and query plans.', icon: Database },
 ]
 
 export const categoryById = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!
@@ -177,12 +193,28 @@ export const TOOLS: ToolDef[] = [
   t({ id: 'merge-sheets', name: 'Merge files', description: 'Append files with the same columns, or join two tables on a key.', category: 'sheet', icon: Merge, keywords: ['combine', 'join', 'append', 'union', 'vlookup', 'concat'], wide: true, load: () => import('./sheet/MergeSheets') }),
   t({ id: 'split-sheet', name: 'Split file', description: 'Split a big file into chunks of N rows, or one file per column value.', category: 'sheet', icon: Scissors, keywords: ['split', 'chunk', 'divide', 'partition', 'group'], wide: true, load: () => import('./sheet/SplitSheet') }),
   t({ id: 'sheet-convert', name: 'Spreadsheet converter', description: 'Convert between CSV, TSV, Excel, JSON and more.', category: 'sheet', icon: FileType, keywords: ['csv to xlsx', 'xlsx to csv', 'excel to json', 'convert', 'tsv'], wide: true, load: () => import('./sheet/SheetConverter') }),
+  t({ id: 'data-compare', name: 'Compare two files', description: 'Match rows by a key and see what was added, removed or changed.', category: 'sheet', icon: Rows3, keywords: ['diff', 'csv diff', 'excel compare', 'reconcile', 'changes'], wide: true, load: () => import('./analysis/DataCompare') }),
+  t({ id: 'data-checks', name: 'Data quality checks', description: 'Set rules, such as no duplicates or valid emails, and list the rows that break them.', category: 'sheet', icon: ClipboardCheck, keywords: ['validate', 'quality', 'rules', 'duplicates', 'missing', 'lint csv'], wide: true, load: () => import('./analysis/DataChecks') }),
+  t({ id: 'mask-data', name: 'Hide personal data', description: 'Replace names, emails and other personal data so a file is safer to share.', category: 'sheet', icon: VenetianMask, keywords: ['mask', 'anonymise', 'anonymize', 'pseudonymise', 'gdpr', 'pii', 'redact', 'test data'], wide: true, load: () => import('./analysis/MaskData') }),
+  t({ id: 'fuzzy-duplicates', name: 'Near-duplicate finder', description: 'Find entries that are almost the same, such as Jon Smith and John Smith.', category: 'sheet', icon: CopyCheck, keywords: ['fuzzy', 'dedupe', 'duplicates', 'typo', 'similar', 'record linkage', 'clean'], wide: true, load: () => import('./sheet/FuzzyDuplicates') }),
+  t({ id: 'reshape', name: 'Reshape a table', description: 'Turn columns into rows, rows into columns, or flip a table on its side.', category: 'sheet', icon: Rotate3d, keywords: ['unpivot', 'pivot', 'transpose', 'melt', 'wide to long', 'tidy'], wide: true, load: () => import('./sheet/Reshape') }),
+  t({ id: 'json-tables', name: 'JSON to tables', description: 'Split nested JSON into linked tables you can query, chart or open in Excel.', category: 'sheet', icon: TableCellsSplit, keywords: ['flatten', 'nested json', 'normalise', 'normalize', 'relational', 'json to excel'], load: () => import('./database/JsonTables') }),
 
   // SQL & analysis
   t({ id: 'sql', name: 'SQL on files', description: 'Run real SQL on CSV, Excel, JSON and Parquet with an in-browser DuckDB.', category: 'analysis', icon: Database, keywords: ['duckdb', 'query', 'select', 'analytics', 'parquet', 'join'], popular: true, wide: true, load: () => import('./analysis/SqlWorkbench') }),
   t({ id: 'pivot', name: 'Pivot table', description: 'Summarise data by rows and columns with sum, count, average and more.', category: 'analysis', icon: SplitSquareHorizontal, keywords: ['pivot', 'group by', 'aggregate', 'summary', 'crosstab'], wide: true, load: () => import('./analysis/PivotTable') }),
   t({ id: 'charts', name: 'Chart builder', description: 'Turn data into bar, line, area, scatter and pie charts. Export PNG or SVG.', category: 'analysis', icon: BarChart3, keywords: ['graph', 'plot', 'visualize', 'bar', 'line', 'pie'], wide: true, load: () => import('./analysis/ChartBuilder') }),
   t({ id: 'profile', name: 'Data profiler', description: 'See types, nulls, distinct values and distributions for every column.', category: 'analysis', icon: Search, keywords: ['stats', 'summary', 'describe', 'quality', 'nulls', 'eda'], wide: true, load: () => import('./analysis/DataProfiler') }),
+  t({ id: 'data-to-sql', name: 'Data to SQL', description: 'Turn CSV, Excel or JSON into CREATE TABLE, INSERT, upsert or UPDATE statements.', category: 'analysis', icon: FileOutput, keywords: ['csv to sql', 'excel to sql', 'json to sql', 'insert', 'upsert', 'create table', 'seed', 'import'], wide: true, load: () => import('./database/DataToSql') }),
+  t({ id: 'sql-schema', name: 'Schema diagram & types', description: 'Paste CREATE TABLE to get a table diagram, TypeScript, Zod, Prisma or docs.', category: 'analysis', icon: Waypoints, keywords: ['erd', 'er diagram', 'entity relationship', 'ddl', 'prisma', 'zod', 'mermaid', 'database'], load: () => import('./database/SchemaViewer') }),
+  t({ id: 'schema-diff', name: 'Schema compare & migration', description: 'Compare two database schemas and get the ALTER TABLE statements between them.', category: 'analysis', icon: GitCompareArrows, keywords: ['migration', 'alter table', 'ddl diff', 'schema diff', 'postgres', 'mysql'], load: () => import('./database/SchemaDiff') }),
+  t({ id: 'explain-plan', name: 'Query plan viewer', description: 'Paste PostgreSQL EXPLAIN output to see which steps are slow and what to try.', category: 'analysis', icon: Timer, keywords: ['explain analyze', 'slow query', 'performance', 'index', 'postgres', 'optimise', 'optimize'], load: () => import('./database/ExplainPlan') }),
+  t({ id: 'sql-list', name: 'List to SQL IN', description: 'Turn a pasted list of values into IN (…), VALUES or an array.', category: 'analysis', icon: ListTree, keywords: ['in clause', 'where in', 'values', 'quote list', 'ids'], load: () => import('./database/SqlList') }),
+  t({ id: 'sqlite', name: 'SQLite viewer', description: 'Open a .sqlite or .db file, browse and query it, or make one from your files.', category: 'analysis', icon: HardDrive, keywords: ['sqlite', 'db', 'database file', 'sqlite3', 'browser', 'django', 'mobile'], wide: true, load: () => import('./database/SqliteViewer') }),
+  t({ id: 'sql-check', name: 'SQL checker', description: 'Find mistakes, risky statements and slow patterns in a query before you run it.', category: 'analysis', icon: SearchCheck, keywords: ['lint', 'sql review', 'missing where', 'slow query', 'anti pattern'], load: () => import('./database/SqlCheck') }),
+  t({ id: 'schema-convert', name: 'Schema converter', description: 'Move CREATE TABLE between PostgreSQL, MySQL, SQLite and SQL Server.', category: 'analysis', icon: ArrowRightLeft, keywords: ['mysql to postgres', 'postgres to mysql', 'migrate', 'ddl', 'dialect', 'convert'], load: () => import('./database/SchemaConverter') }),
+  t({ id: 'seed-data', name: 'Test data for a schema', description: 'Fill your tables with realistic rows whose foreign keys really match.', category: 'analysis', icon: Sprout, keywords: ['seed', 'fake data', 'mock', 'fixtures', 'insert', 'foreign key'], load: () => import('./database/SeedData') }),
+  t({ id: 'connection-string', name: 'Connection string builder', description: 'Read or write database URLs for psql, JDBC, .env, Node.js, Python and .NET.', category: 'analysis', icon: Cable, keywords: ['database url', 'jdbc', 'dsn', 'postgres url', 'mongodb', 'redis', 'connection'], noShare: true, load: () => import('./database/ConnectionString') }),
 ]
 
 export const toolById = (id: string) => TOOLS.find((tool) => tool.id === id)

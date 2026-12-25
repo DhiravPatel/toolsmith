@@ -17,8 +17,8 @@ No sign-up, no uploads, no limits.
 | API & front end | cURL converter (fetch, Axios, Python, Go, PHP), HTTP codes & MIME types, HTML to JSX, SVG optimiser, image converter |
 | Config & servers | Config converter (JSON, YAML, TOML, .env, .properties), .env compare, docker run to Compose, subnet calculator, certificate decoder, semver checker, log viewer |
 | Time & colour | Timestamp converter, cron explainer, time-zone converter, colour converter, contrast checker |
-| Spreadsheet studio | Viewer & cleaner (filter, sort, dedupe, find/replace, split columns, fix dates, undo), merge/join, split, converter |
-| SQL & analysis | SQL on files (DuckDB-WASM), pivot tables, chart builder, data profiler |
+| Spreadsheet studio | Viewer & cleaner (filter, sort, dedupe, find/replace, split columns, fix dates, undo), merge/join, split, converter, compare two files, data quality checks, personal data masking, near-duplicate finder, reshape (unpivot, pivot, flip), JSON to tables |
+| SQL & analysis | SQL on files (DuckDB-WASM), with saved queries, Parquet export, placeholders and a query builder, pivot tables, chart builder, data profiler, data to SQL (PostgreSQL, MySQL, SQLite, SQL Server), schema diagram & types, schema compare & migration, query plan viewer (PostgreSQL), list to SQL IN, SQLite viewer (sql.js), SQL checker, schema converter, test data for a schema, connection string builder |
 
 Data tools share one in-memory workspace: open a file once and query, pivot, chart or profile it anywhere.
 Text tools connect with **Send to…** so you can pipe one tool's output into another.

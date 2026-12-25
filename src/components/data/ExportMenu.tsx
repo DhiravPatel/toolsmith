@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -9,7 +9,7 @@ import { errorMessage } from '@/lib/format'
 import type { Table } from '@/lib/data/types'
 
 /** "Export" dropdown for a table (or a function that builds it lazily). */
-export function ExportMenu({ table, formats, label = 'Export', disabled }: { table: Table | (() => Table); formats?: ExportFormat[]; label?: string; disabled?: boolean }) {
+export function ExportMenu({ table, formats, label = 'Export', disabled, extra }: { table: Table | (() => Table); formats?: ExportFormat[]; label?: string; disabled?: boolean; /** More menu items after the formats. */ extra?: ReactNode }) {
   const [busy, setBusy] = useState(false)
   const list = formats ? EXPORT_FORMATS.filter((f) => formats.includes(f.value)) : EXPORT_FORMATS
   const run = async (format: ExportFormat) => {
@@ -38,6 +38,7 @@ export function ExportMenu({ table, formats, label = 'Export', disabled }: { tab
           {f.label}
         </MenuItem>
       ))}
+      {extra}
     </Menu>
   )
 }

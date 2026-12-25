@@ -58,12 +58,15 @@ export function detect(input: string): Detection | null {
   if (/^([~^]|[<>]=?)\s*v?\d+(\.\d+){0,2}/.test(t) && !t.includes('\n')) return { kind: 'Version range', suggestions: [s('semver', 'Check which versions match')] }
   if (JWT.test(t)) return { kind: 'JSON Web Token', suggestions: [s('jwt', 'Decode the claims and verify the signature')] }
   if (UUID.test(t) || ULID.test(t)) return { kind: UUID.test(t) ? 'UUID' : 'ULID', suggestions: [s('uuid', 'Read its version and timestamp')] }
+  if (/^([A-Z_][A-Z\d_]*=)?["']?(jdbc:\w+:|(postgres(ql)?|mysql|mariadb|sqlserver|mongodb(\+srv)?|rediss?):\/\/)\S+$/i.test(t)) return { kind: 'Database connection', suggestions: [s('connection-string', 'Read it and convert it for other tools')] }
   if (URL_RE.test(t)) return { kind: 'URL', suggestions: [s('url-parser', 'Split it into parts and edit the query'), s('url-encode', 'Percent-encode it'), s('qr-code', 'Make a QR code')] }
   if (COLOR.test(t)) return { kind: 'Colour', suggestions: [s('color', 'Convert it and build a palette'), s('contrast', 'Check its contrast')] }
   if (isCron(t)) return { kind: 'Cron expression', suggestions: [s('cron', 'Explain it and list the next runs')] }
   if (/^\d{10}(\d{3}|\d{6}|\d{9})?$/.test(t)) return { kind: 'Unix timestamp', suggestions: [s('timestamp', 'Convert it to a date'), s('number-base', 'Convert its number base')] }
   if (ISO_DATE.test(t)) return { kind: 'Date', suggestions: [s('timestamp', 'Convert it to other formats')] }
   if (/^(0x[\da-f]+|0b[01]+|0o[0-7]+|-?\d+)$/i.test(t)) return { kind: 'Number', suggestions: [s('number-base', 'Convert its number base')] }
+
+  if (/\(cost=[\d.]+\.\.[\d.]+ rows=\d+ width=\d+\)/.test(t) || (/^[[{]/.test(t) && /"Node Type":/.test(t))) return { kind: 'Query plan', suggestions: [s('explain-plan', 'Find the slow steps')] }
 
   const lines = t.split(/\r?\n/, 20).filter((l) => l.trim())
   const jsonLines = lines.length > 1 && lines.every((l) => /^\{.*\}$/.test(l.trim()))
@@ -82,13 +85,16 @@ export function detect(input: string): Detection | null {
     if (!valid) return { kind: 'JSON with a syntax error', suggestions: [s('json-formatter', 'Find the error and repair it')] }
     const list = [s('json-formatter', 'Format and explore it'), s('json-query', 'Pick values out with JSONPath'), s('json-to-types', 'Generate types from it'), s('json-schema', 'Check it against a schema'), s('json-yaml', 'Convert it to YAML')]
     if (/^\[\s*\{/.test(t)) list.splice(1, 0, s('spreadsheet', 'Open it as a table'))
+    if (/\[\s*\{/.test(t.slice(1))) list.splice(2, 0, s('json-tables', 'Split it into tables'))
     return { kind: 'JSON', suggestions: list }
   }
 
   if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(t)) return { kind: 'SVG image', suggestions: [s('svg', 'Shrink it or make a React component')] }
   if (/^<(!doctype html|html|head|body|div|p|span|a|ul|table)\b/i.test(t)) return { kind: 'HTML', suggestions: [s('html-jsx', 'Convert it to JSX'), s('code-format', 'Format it'), s('html-entities', 'Escape it')] }
   if (/^<[?!a-z]/i.test(t) && t.endsWith('>')) return { kind: 'XML', suggestions: [s('json-xml', 'Convert it to JSON'), s('html-entities', 'Escape it')] }
-  if (SQL.test(t)) return { kind: 'SQL', suggestions: [s('sql-formatter', 'Format it'), s('sql', 'Run it on your files')] }
+  if (/^create\s+(temp\w*\s+|unlogged\s+)?table\b/im.test(t) && /^(--|\/\*|create|set|drop|alter|begin|use|insert)/i.test(t))
+    return { kind: 'Database schema', suggestions: [s('sql-schema', 'Draw a diagram or generate types'), s('seed-data', 'Fill it with test data'), s('schema-convert', 'Convert it to another database'), s('schema-diff', 'Compare it with another version'), s('sql-formatter', 'Format it')] }
+  if (SQL.test(t)) return { kind: 'SQL', suggestions: [s('sql-formatter', 'Format it'), s('sql-check', 'Check it for mistakes'), s('sql', 'Run it on your files')] }
 
   const config = /^[\w+/-]+={1,2}$/.test(t) ? null : guessFormat(t) // a lone "abc==" is Base64
   if (config === 'env') return { kind: '.env file', suggestions: [s('env-compare', 'Compare it with another .env file'), s('config', 'Convert it to JSON, YAML or TOML')] }

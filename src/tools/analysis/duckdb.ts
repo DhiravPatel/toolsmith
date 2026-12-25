@@ -747,6 +747,18 @@ export async function runStatement(e: DuckEngine, sql: string, maxRows: number, 
 }
 
 /** Query on the maintenance connection, returning plain rows. */
+/** Run a query and get its rows as a Parquet file. */
+export async function queryToParquet(e: DuckEngine, sql: string): Promise<Blob> {
+  const name = `export_${Date.now()}.parquet`
+  await e.conn.query(`COPY (${sql.replace(/;\s*$/, '')}\n) TO ${quoteLiteral(name)} (FORMAT parquet, COMPRESSION zstd)`)
+  try {
+    const bytes = await e.db.copyFileToBuffer(name)
+    return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/vnd.apache.parquet' })
+  } finally {
+    await e.db.dropFile(name)
+  }
+}
+
 export async function sysQuery(e: DuckEngine, sql: string): Promise<Table> {
   const res = await e.sys.query(sql)
   const c = new ResultCollector(Number.MAX_SAFE_INTEGER)

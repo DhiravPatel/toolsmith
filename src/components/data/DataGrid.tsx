@@ -26,6 +26,8 @@ export interface DataGridProps {
   onSelectColumn?: (col: number | null) => void
   /** Highlight text matches (case-insensitive). */
   highlight?: string
+  /** Extra classes for one cell. Receives the index into `rows`. */
+  cellClassName?: (row: number, col: number) => string | undefined
   className?: string
   /** Accessible label. */
   label: string
@@ -47,7 +49,7 @@ function estimateWidths(columns: string[], rows: Cell[][]): number[] {
  * scroll smoothly. Sticky header and row numbers, resizable columns,
  * click-to-sort, optional inline editing.
  */
-export const DataGrid = memo(function DataGrid({ columns, rows, view, types, sort, onSortChange, onEditCell, headerExtra, selectedColumn, onSelectColumn, highlight, className, label }: DataGridProps) {
+export const DataGrid = memo(function DataGrid({ columns, rows, view, types, sort, onSortChange, onEditCell, headerExtra, selectedColumn, onSelectColumn, highlight, cellClassName, className, label }: DataGridProps) {
   const parentRef = useRef<HTMLDivElement>(null)
   const count = view ? view.length : rows.length
   const [widths, setWidths] = useState<number[]>(() => estimateWidths(columns, rows))
@@ -154,6 +156,7 @@ export const DataGrid = memo(function DataGrid({ columns, rows, view, types, sor
                         typeof v === 'number' && 'justify-end text-[var(--syn-number)] tabular-nums',
                         selectedColumn === ci && 'bg-accent-soft/50',
                         hl && text.toLowerCase().includes(hl) && 'bg-yellow-300/30',
+                        cellClassName?.(ri, ci),
                       )}
                     >
                       {isEditing ? (
