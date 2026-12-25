@@ -17,6 +17,7 @@ const EXAMPLES: [string, string][] = [
   ['JSON', '{"order":"ord_8f2k1","total":207.5,"items":[{"sku":"KB-01","qty":1},{"sku":"MS-02","qty":2}]}'],
   ['Token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'],
   ['CSV', 'city,orders,revenue\nPune,412,18240.50\nLeeds,198,9120.00\nOsaka,305,14075.25'],
+  ['cURL', `curl -X POST https://api.example.com/v1/orders -H 'Content-Type: application/json' -d '{"sku":"KB-01","qty":2}'`],
   ['Cron', '*/15 9-17 * * MON-FRI'],
   ['Timestamp', '1773480413'],
 ]

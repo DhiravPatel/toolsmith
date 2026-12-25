@@ -42,9 +42,26 @@ import {
   Lock,
   Shuffle,
   Search,
+  Container,
+  FileBadge,
+  FileCheck2,
+  FileCog,
+  GitCompare,
+  Image,
+  KeySquare,
+  Network,
+  Paintbrush,
+  ScanEye,
+  ScrollText,
+  ServerCog,
+  Shapes,
+  Tag,
+  Terminal,
+  CodeXml,
+  ListChecks,
 } from 'lucide-react'
 
-export type CategoryId = 'json' | 'encode' | 'generate' | 'text' | 'time' | 'sheet' | 'analysis'
+export type CategoryId = 'json' | 'encode' | 'generate' | 'text' | 'web' | 'ops' | 'time' | 'sheet' | 'analysis'
 
 export interface Category {
   id: CategoryId
@@ -59,6 +76,8 @@ export const CATEGORIES: Category[] = [
   { id: 'encode', label: 'Encode & decode', short: 'Encode & decode', description: 'Base64, URLs, JWTs, entities and number bases.', icon: Binary },
   { id: 'generate', label: 'Generators', short: 'Generators', description: 'IDs, hashes, passwords, QR codes and mock data.', icon: WandSparkles },
   { id: 'text', label: 'Text & code', short: 'Text & code', description: 'Regex, diffs, SQL, Markdown and text utilities.', icon: Type },
+  { id: 'web', label: 'API & front end', short: 'API & front end', description: 'cURL, HTTP codes, JSX, SVG and images.', icon: Globe },
+  { id: 'ops', label: 'Config & servers', short: 'Config & servers', description: 'Config files, Docker, networks, certificates and logs.', icon: ServerCog },
   { id: 'time', label: 'Time & colour', short: 'Time & colour', description: 'Timestamps, cron, time zones and colours.', icon: Clock },
   { id: 'sheet', label: 'Spreadsheet studio', short: 'Spreadsheets', description: 'Open, clean, merge, split and convert CSV and Excel.', icon: FileSpreadsheet },
   { id: 'analysis', label: 'SQL & analysis', short: 'SQL & analysis', description: 'Query files with SQL, pivot, chart and profile data.', icon: Database },
@@ -77,6 +96,8 @@ export interface ToolDef {
   component: LazyExoticComponent<ComponentType>
   popular?: boolean
   isNew?: boolean
+  /** Hide "Copy link": the tool has no shareable text, or works with secrets. */
+  noShare?: boolean
   /** Uses the full width and height of the workspace (data tools). */
   wide?: boolean
 }
@@ -96,6 +117,7 @@ export const TOOLS: ToolDef[] = [
   t({ id: 'json-csv', name: 'JSON ↔ CSV', description: 'Turn arrays of objects into CSV and back, with nested keys flattened.', category: 'json', icon: Table2, keywords: ['convert', 'spreadsheet', 'flatten', 'tsv'], load: () => import('./json/JsonCsv') }),
   t({ id: 'json-to-types', name: 'JSON to types', description: 'Generate TypeScript, Zod, JSON Schema, Go or Python types from sample JSON.', category: 'json', icon: Code2, keywords: ['typescript', 'interface', 'zod', 'schema', 'go', 'struct', 'python', 'pydantic', 'codegen'], isNew: true, load: () => import('./json/JsonToTypes') }),
   t({ id: 'json-query', name: 'JSON query', description: 'Pick values out of JSON with JSONPath expressions.', category: 'json', icon: ScanSearch, keywords: ['jsonpath', 'jq', 'filter', 'select', 'extract'], load: () => import('./json/JsonQuery') }),
+  t({ id: 'json-schema', name: 'JSON Schema validator', description: 'Check JSON against a schema, or write a schema from your data.', category: 'json', icon: FileCheck2, keywords: ['validate', 'ajv', 'openapi', 'contract', 'draft 2020-12', 'draft-07'], load: () => import('./json/JsonSchema') }),
 
   // Encode & decode
   t({ id: 'base64', name: 'Base64', description: 'Encode and decode Base64 text and files, URL-safe variant included.', category: 'encode', icon: Binary, keywords: ['encode', 'decode', 'data url', 'image', 'btoa', 'atob'], popular: true, load: () => import('./encode/Base64') }),
@@ -109,11 +131,12 @@ export const TOOLS: ToolDef[] = [
   // Generators
   t({ id: 'uuid', name: 'UUID & ULID generator', description: 'Generate UUID v4 and v7, ULIDs and Nano IDs in bulk, and inspect existing ones.', category: 'generate', icon: Fingerprint, keywords: ['guid', 'id', 'unique', 'nanoid', 'ulid', 'v7', 'random'], popular: true, load: () => import('./generate/UuidGenerator') }),
   t({ id: 'hash', name: 'Hash generator', description: 'MD5, SHA-1, SHA-256, SHA-384, SHA-512 and HMAC for text or files.', category: 'generate', icon: Hash, keywords: ['md5', 'sha', 'sha256', 'checksum', 'hmac', 'digest'], load: () => import('./generate/HashGenerator') }),
-  t({ id: 'password', name: 'Password generator', description: 'Strong random passwords and passphrases with a strength meter.', category: 'generate', icon: Lock, keywords: ['random', 'secure', 'passphrase', 'secret', 'entropy'], load: () => import('./generate/PasswordGenerator') }),
+  t({ id: 'password', noShare: true, name: 'Password generator', description: 'Strong random passwords and passphrases with a strength meter.', category: 'generate', icon: Lock, keywords: ['random', 'secure', 'passphrase', 'secret', 'entropy'], load: () => import('./generate/PasswordGenerator') }),
   t({ id: 'qr-code', name: 'QR code generator', description: 'Make QR codes for links, text, Wi-Fi and contacts. Download as PNG or SVG.', category: 'generate', icon: QrCode, keywords: ['qr', 'barcode', 'wifi', 'vcard'], load: () => import('./generate/QrCode') }),
   t({ id: 'lorem-ipsum', name: 'Lorem ipsum', description: 'Placeholder paragraphs, sentences, words or list items.', category: 'generate', icon: AlignLeft, keywords: ['placeholder', 'dummy text', 'filler'], load: () => import('./generate/LoremIpsum') }),
   t({ id: 'mock-data', name: 'Mock data generator', description: 'Generate realistic fake records as JSON, CSV or SQL inserts.', category: 'generate', icon: Shuffle, keywords: ['fake', 'faker', 'seed', 'test data', 'fixtures'], isNew: true, load: () => import('./generate/MockData') }),
   t({ id: 'chmod', name: 'Chmod calculator', description: 'Convert Unix permissions between checkboxes, octal and symbolic notation.', category: 'generate', icon: ShieldCheck, keywords: ['permissions', 'unix', 'linux', 'rwx', '755', '644'], load: () => import('./generate/ChmodCalculator') }),
+  t({ id: 'key-pair', name: 'Key pair generator', description: 'Make Ed25519, ECDSA and RSA keys as PEM, JWK or SSH.', category: 'generate', icon: KeySquare, keywords: ['rsa', 'ssh', 'ssh-keygen', 'ed25519', 'ecdsa', 'public key', 'private key', 'pem', 'jwk', 'rs256'], noShare: true, load: () => import('./generate/KeyGenerator') }),
 
   // Text & code
   t({ id: 'regex', name: 'Regex tester', description: 'Test regular expressions with live highlighting, groups and replace.', category: 'text', icon: Regex, keywords: ['regexp', 'pattern', 'match', 'replace', 'capture groups'], popular: true, load: () => import('./text/RegexTester') }),
@@ -123,6 +146,24 @@ export const TOOLS: ToolDef[] = [
   t({ id: 'case-converter', name: 'Case converter', description: 'camelCase, snake_case, kebab-case, Title Case and more.', category: 'text', icon: CaseSensitive, keywords: ['camel', 'snake', 'kebab', 'pascal', 'upper', 'lower', 'title', 'slug'], load: () => import('./text/CaseConverter') }),
   t({ id: 'text-stats', name: 'Word & character counter', description: 'Count characters, words, lines and bytes, and estimate reading time.', category: 'text', icon: Sigma, keywords: ['count', 'words', 'characters', 'length', 'reading time'], load: () => import('./text/TextStats') }),
   t({ id: 'line-tools', name: 'Line tools', description: 'Sort, deduplicate, trim, reverse, shuffle, number and filter lines.', category: 'text', icon: ListOrdered, keywords: ['sort', 'unique', 'dedupe', 'trim', 'reverse', 'shuffle', 'lines'], load: () => import('./text/LineTools') }),
+  t({ id: 'code-format', name: 'Code formatter', description: 'Tidy JavaScript, TypeScript, HTML, CSS, GraphQL and more with Prettier.', category: 'text', icon: Paintbrush, keywords: ['prettier', 'beautify', 'pretty', 'javascript', 'typescript', 'css', 'html', 'scss', 'vue', 'graphql', 'indent'], popular: true, load: () => import('./text/CodeFormatter') }),
+  t({ id: 'hidden-characters', name: 'Hidden character finder', description: 'Find and remove invisible, look-alike and odd characters in text or code.', category: 'text', icon: ScanEye, keywords: ['unicode', 'zero width', 'invisible', 'nbsp', 'bom', 'homoglyph', 'smart quotes', 'whitespace'], load: () => import('./text/HiddenCharacters') }),
+
+  // API & front end
+  t({ id: 'curl', name: 'cURL converter', description: 'Turn a curl command into fetch, Axios, Python, Go or PHP code.', category: 'web', icon: Terminal, keywords: ['curl', 'fetch', 'axios', 'requests', 'http', 'api', 'postman', 'request', 'go', 'php', 'python'], popular: true, load: () => import('./web/CurlConverter') }),
+  t({ id: 'http-status', name: 'HTTP codes & MIME types', description: 'Look up what a status code means and which MIME type to send.', category: 'web', icon: ListChecks, keywords: ['status', '404', '500', '401', '403', '429', '502', 'rest', 'content-type', 'media type', 'error code'], load: () => import('./web/HttpStatus') }),
+  t({ id: 'html-jsx', name: 'HTML to JSX', description: 'Convert HTML into JSX, with styles, attributes and self-closing tags fixed.', category: 'web', icon: CodeXml, keywords: ['react', 'component', 'classname', 'tsx', 'convert'], load: () => import('./web/HtmlToJsx') }),
+  t({ id: 'svg', name: 'SVG optimiser', description: 'Shrink an SVG and get it as a React component, data URI or CSS.', category: 'web', icon: Shapes, keywords: ['svgo', 'icon', 'optimize', 'compress', 'minify', 'react', 'data uri', 'jsx'], load: () => import('./web/SvgTools') }),
+  t({ id: 'image', name: 'Image converter', description: 'Convert, resize and compress images to WebP, JPEG or PNG.', category: 'web', icon: Image, keywords: ['compress', 'resize', 'webp', 'png', 'jpg', 'jpeg', 'exif', 'photo', 'optimize'], noShare: true, load: () => import('./web/ImageConverter') }),
+
+  // Config & servers
+  t({ id: 'config', name: 'Config converter', description: 'Convert between JSON, YAML, TOML, .env and .properties.', category: 'ops', icon: FileCog, keywords: ['toml', 'yaml', 'dotenv', 'env', 'properties', 'cargo', 'pyproject', 'spring', 'settings'], load: () => import('./ops/ConfigConverter') }),
+  t({ id: 'env-compare', name: '.env compare', description: 'See which keys are missing or different between two .env files.', category: 'ops', icon: GitCompare, keywords: ['dotenv', 'environment variables', 'diff', 'missing', 'env.example', 'secrets'], noShare: true, load: () => import('./ops/EnvCompare') }),
+  t({ id: 'docker-compose', name: 'Docker run to Compose', description: 'Turn a docker run command into a compose.yaml file.', category: 'ops', icon: Container, keywords: ['docker', 'container', 'compose', 'yaml', 'podman', 'composerize'], load: () => import('./ops/DockerCompose') }),
+  t({ id: 'subnet', name: 'Subnet calculator', description: 'Work out IP ranges, masks and splits for IPv4 and IPv6 networks.', category: 'ops', icon: Network, keywords: ['cidr', 'ip', 'ipv4', 'ipv6', 'network', 'mask', 'vpc', 'netmask', 'range'], load: () => import('./ops/SubnetCalculator') }),
+  t({ id: 'certificate', name: 'Certificate decoder', description: 'See the expiry, domains and issuer inside a TLS certificate or CSR.', category: 'ops', icon: FileBadge, keywords: ['ssl', 'tls', 'x509', 'pem', 'csr', 'https', 'expiry', 'openssl', 'crt'], load: () => import('./ops/CertificateDecoder') }),
+  t({ id: 'semver', name: 'Semver checker', description: 'Check which versions match a range such as ^1.4.0.', category: 'ops', icon: Tag, keywords: ['version', 'npm', 'range', 'package.json', 'caret', 'tilde', 'dependency'], load: () => import('./ops/SemverChecker') }),
+  t({ id: 'logs', name: 'Log viewer', description: 'Read JSON and text logs with levels, search and expandable fields.', category: 'ops', icon: ScrollText, keywords: ['jsonl', 'ndjson', 'logfmt', 'pino', 'winston', 'kubectl', 'docker logs', 'errors', 'stack trace'], noShare: true, wide: true, load: () => import('./ops/LogViewer') }),
 
   // Time & colour
   t({ id: 'timestamp', name: 'Timestamp converter', description: 'Convert Unix timestamps and dates across formats and time zones.', category: 'time', icon: CalendarClock, keywords: ['unix', 'epoch', 'date', 'iso 8601', 'time', 'milliseconds'], popular: true, load: () => import('./time/TimestampConverter') }),

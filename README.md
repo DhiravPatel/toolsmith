@@ -2,7 +2,7 @@
 
 **Developer and data tools that never leave your browser.**
 
-Toolsmith is a free, private workbench for developers and analysts: 40+ tools to format JSON, decode tokens,
+Toolsmith is a free, private workbench for developers and analysts: 55+ tools to format JSON, decode tokens,
 test regex, convert files and query CSV and Excel files with SQL, all running entirely in the browser.
 No sign-up, no uploads, no limits.
 
@@ -10,16 +10,20 @@ No sign-up, no uploads, no limits.
 
 | Group | Tools |
 | --- | --- |
-| JSON & data formats | JSON formatter (code + tree, repair), JSON diff, JSON ↔ YAML, JSON ↔ XML, JSON ↔ CSV, JSON to types (TS, Zod, JSON Schema, Go, Python, Rust), JSON query (JSONPath) |
+| JSON & data formats | JSON formatter (code + tree, repair), JSON diff, JSON ↔ YAML, JSON ↔ XML, JSON ↔ CSV, JSON to types (TS, Zod, JSON Schema, Go, Python, Rust), JSON query (JSONPath), JSON Schema validator |
 | Encode & decode | Base64 (text & files), URL encode, JWT decoder/verifier/signer, HTML entities, URL parser, number base converter, string escape |
-| Generators | UUID v4/v7, ULID & Nano ID, hashes & HMAC, passwords & passphrases, QR codes, lorem ipsum, mock data, chmod calculator |
-| Text & code | Regex tester, text diff, SQL formatter, Markdown preview, case converter, word counter, line tools |
+| Generators | UUID v4/v7, ULID & Nano ID, hashes & HMAC, passwords & passphrases, QR codes, lorem ipsum, mock data, chmod calculator, key pairs (PEM, JWK, SSH) |
+| Text & code | Regex tester, text diff, SQL formatter, Markdown preview, case converter, word counter, line tools, code formatter (Prettier), hidden character finder |
+| API & front end | cURL converter (fetch, Axios, Python, Go, PHP), HTTP codes & MIME types, HTML to JSX, SVG optimiser, image converter |
+| Config & servers | Config converter (JSON, YAML, TOML, .env, .properties), .env compare, docker run to Compose, subnet calculator, certificate decoder, semver checker, log viewer |
 | Time & colour | Timestamp converter, cron explainer, time-zone converter, colour converter, contrast checker |
 | Spreadsheet studio | Viewer & cleaner (filter, sort, dedupe, find/replace, split columns, fix dates, undo), merge/join, split, converter |
 | SQL & analysis | SQL on files (DuckDB-WASM), pivot tables, chart builder, data profiler |
 
 Data tools share one in-memory workspace: open a file once and query, pivot, chart or profile it anywhere.
 Text tools connect with **Send to…** so you can pipe one tool's output into another.
+Most tools have **Copy a link to this**: the input is compressed into the URL fragment, which browsers never send to a
+server. Fields that hold secrets are left out.
 
 ## Stack
 

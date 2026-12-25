@@ -1,9 +1,24 @@
 import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { usePrefs } from '@/store/prefs'
+import { sameShape, type SharedState } from '@/lib/share'
 
 /** Provided by ToolPage so hooks know which tool they belong to. */
 export const ToolIdContext = createContext<string>('unknown')
 export const useToolId = () => useContext(ToolIdContext)
+
+/** Current values per tool, so "Copy link" can read them. */
+const live = new Map<string, Map<string, unknown>>()
+/** Values from an opened share link, used as starting values for that tool. */
+let shared: SharedState | null = null
+export const setSharedState = (s: SharedState | null) => {
+  shared = s
+}
+
+const SECRET_KEY = /secret|passw|passphrase|private|wifi|^key$/i
+/** What a share link should contain. Secret fields are left out. */
+export function shareableState(toolId: string): Record<string, unknown> {
+  return Object.fromEntries([...(live.get(toolId) ?? [])].filter(([k]) => !SECRET_KEY.test(k)))
+}
 
 const MAX_PERSIST_CHARS = 256_000
 const storageKey = (toolId: string, key: string) => `toolsmith.tool.${toolId}.${key}`
@@ -25,11 +40,23 @@ export function useToolState<T>(key: string, initial: T): [T, Dispatch<SetStateA
   const toolId = useToolId()
   const remember = usePrefs((s) => s.rememberInputs)
   const k = storageKey(toolId, key)
-  const [value, setValue] = useState<T>(() => (usePrefs.getState().rememberInputs ? read(k, initial) : initial))
+  // A linked value is not saved until it is edited, so opening a link never
+  // overwrites what this person had here before.
+  const [linked] = useState(() => {
+    const v = shared?.toolId === toolId ? shared.values[key] : undefined
+    return v !== undefined && sameShape(v, initial) ? { value: v as T } : null
+  })
+  const [value, setValue] = useState<T>(() => (linked ? linked.value : usePrefs.getState().rememberInputs ? read(k, initial) : initial))
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
-    if (!remember) return
+    const values = live.get(toolId) ?? new Map<string, unknown>()
+    live.set(toolId, values.set(key, value))
+    return () => void values.delete(key)
+  }, [toolId, key, value])
+
+  useEffect(() => {
+    if (!remember || (linked && value === linked.value)) return
     clearTimeout(timer.current)
     timer.current = setTimeout(() => {
       try {
@@ -41,7 +68,7 @@ export function useToolState<T>(key: string, initial: T): [T, Dispatch<SetStateA
       }
     }, 300)
     return () => clearTimeout(timer.current)
-  }, [k, value, remember])
+  }, [k, value, remember, linked])
 
   return [value, setValue]
 }

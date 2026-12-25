@@ -1,14 +1,17 @@
-import { Suspense, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
-import { PanelLeftClose, PanelLeftOpen, Star } from 'lucide-react'
+import { Suspense, useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'sonner'
+import { Link2, PanelLeftClose, PanelLeftOpen, Star } from 'lucide-react'
 import { toolById } from '@/tools/registry'
-import { ToolIdContext } from '@/hooks/useToolState'
+import { setSharedState, shareableState, ToolIdContext } from '@/hooks/useToolState'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePrefs } from '@/store/prefs'
 import { ToolErrorBoundary } from '@/components/ErrorBoundary'
 import { IconButton } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/misc'
 import { cn } from '@/lib/cn'
+import { copyText } from '@/lib/clipboard'
+import { decodeShare, encodeShare, isShareHash, MAX_LINK_CHARS } from '@/lib/share'
 import NotFoundPage from './NotFoundPage'
 
 export default function ToolPage() {
@@ -25,7 +28,37 @@ export default function ToolPage() {
     if (tool) visit(tool.id)
   }, [tool, visit])
 
+  const { hash } = useLocation()
+  const navigate = useNavigate()
+  // Changes whenever a link is opened, so the tool restarts with its values.
+  const [linkCount, setLinkCount] = useState(0)
+  const opening = tool !== undefined && isShareHash(hash)
+  useEffect(() => {
+    if (!opening) return
+    let stale = false
+    void decodeShare(hash).then((values) => {
+      if (stale) return
+      setSharedState(values && { toolId, values })
+      setLinkCount((n) => n + 1)
+      if (!values) toast.error('This link is damaged or was cut off. Ask for it to be sent again.')
+      void navigate(`/tools/${toolId}`, { replace: true })
+    })
+    return () => {
+      stale = true
+    }
+  }, [opening, hash, toolId, navigate])
+  // Once this visit to the tool ends, the link has done its job.
+  useEffect(() => {
+    if (linkCount) return () => setSharedState(null)
+  }, [toolId, linkCount])
+
   if (!tool) return <NotFoundPage />
+
+  const share = async () => {
+    const link = `${window.location.origin}/tools/${tool.id}${await encodeShare(shareableState(tool.id))}`
+    if (link.length > MAX_LINK_CHARS) toast.error('There is too much here to fit in a link. Download the result and send the file instead.')
+    else await copyText(link, 'Link copied. Anyone with it can see what you entered.')
+  }
   const fav = favorites.includes(tool.id)
   const Tool = tool.component
 
@@ -46,13 +79,18 @@ export default function ToolPage() {
           <p className="text-sm text-fg-muted">{tool.description}</p>
         </div>
         <div className="flex items-center gap-1.5">
+          {!tool.noShare && !tool.wide && (
+            <IconButton size="sm" label="Copy a link to this" onClick={() => void share()}>
+              <Link2 aria-hidden />
+            </IconButton>
+          )}
           <IconButton size="sm" label={fav ? 'Remove from favourites' : 'Add to favourites'} active={fav} onClick={() => toggleFavorite(tool.id)}>
             <Star className={cn(fav && 'fill-current')} aria-hidden />
           </IconButton>
         </div>
       </div>
       <ToolIdContext.Provider value={tool.id}>
-        <ToolErrorBoundary key={tool.id} toolName={tool.name}>
+        <ToolErrorBoundary key={`${tool.id}-${linkCount}`} toolName={tool.name}>
           <Suspense
             fallback={
               <div className="flex flex-1 items-center justify-center py-24">
@@ -61,7 +99,7 @@ export default function ToolPage() {
             }
           >
             <div className="flex min-h-0 flex-1 flex-col">
-              <Tool />
+              {opening ? null : <Tool />}
             </div>
           </Suspense>
         </ToolErrorBoundary>
